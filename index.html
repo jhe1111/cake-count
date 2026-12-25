@@ -133,12 +133,11 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 </div>
 </section>
 <section class="cards" id="cards"></section>
-<div class="bottom"><button id="reset" type="button"><span class="reset-icon" aria-hidden="true">↻</span><span id="resetLabel">重置</span></button><button id="save" type="button">Review Today&#39;s Cake Count</button></div>
-</main>
-<section class="stats floating-stats" aria-label="盘点进度">
+<div class="bottom"><button id="reset" type="button"><span class="reset-icon" aria-hidden="true">↻</span><span id="resetLabel">重置</span></button><section class="stats floating-stats" aria-label="盘点进度">
 <div class="stat"><small id="pendingLabel">待数</small><strong id="pending">0</strong></div>
 <div class="stat"><small id="completedLabel">已数</small><strong id="completed">0</strong></div>
-</section>
+</section><button id="save" type="button">Review Today&#39;s Cake Count</button></div>
+</main>
 <div class="toast" id="toast" role="status"></div>
 
 <div id="savedChecklistPage" class="saved-checklist-page" hidden>
@@ -162,8 +161,14 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   </section>
  </div>
  <div id="checklistSummary" class="checklist-summary"></div>
- <div class="saved-back-row"><button type="button" id="savedChecklistBack" class="saved-back saved-back-bottom" aria-label="Back"><span aria-hidden="true">←</span></button></div>
- <div class="saved-checklist-footer"><div><small id="savedPendingLabel">未 check</small><strong id="savedPendingCount">19</strong></div><div><small id="savedCompletedLabel">已 check</small><strong id="savedCompletedCount">0</strong></div></div>
+ <div class="saved-checklist-footer">
+  <button type="button" id="savedChecklistBack" class="review-footer-action review-back" aria-label="Back"><span aria-hidden="true">←</span><span id="reviewBackLabel">返回</span></button>
+  <div class="review-footer-stats">
+   <div><small id="savedPendingLabel">未 check</small><strong id="savedPendingCount">19</strong></div>
+   <div><small id="savedCompletedLabel">已 check</small><strong id="savedCompletedCount">0</strong></div>
+  </div>
+  <button type="button" id="reviewReset" class="review-footer-action review-reset"><span aria-hidden="true">↻</span><span id="reviewResetLabel">重置</span></button>
+ </div>
 </div>
 <script>
 'use strict';
@@ -188,13 +193,13 @@ let allData={},data={};
 const translations = {
 zh:{date:'盘点日期',pending:'待数',completed:'已数',today:(m,d,w)=>`今天是${m}月${d}日，${w}。`,tomorrow:(w,y)=>`明天是${w}，${y?'是配送日！':'不是配送日！'}`,deliveryRule:'配送日规则：蛋糕最初数量少于等于 5，需要解冻一盒。',normalRule:'非配送日规则：按照 Cake Sheet 上明日所需的数量解冻。',
 defrostTip:'🧡 解冻蛋糕时，请将蛋糕放在盘子上，并记得在盘子上贴上今天的日期贴纸！',
-freezeTip:'🧊 冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！',opening:'19:00 清点',closingGroup:'闭店前清点',upper:'上冰箱',lower:'下冰箱',needed:'Needed',waiting:'填写最初数量后显示',none:'无需操作',closing:'上冰箱',exp:'EXP',frozen:'Frozen',fresh:'当前fresh cake数量',target:'目标数量',actualDefrost:'实际解冻',actualFreeze:'实际冷冻量',fill:'填写数量',reset:'重置',save:'今日蛋糕盘点检查',saved:'盘点已保存',resetDone:'当天已重置',fillFirst:'请先填写最初数量',saveError:'保存失败：浏览器存储空间可能不足',check:'标记已完成'},
+freezeTip:'🧊 冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！',opening:'19:00 清点',closingGroup:'闭店前清点',upper:'上冰箱',lower:'下冰箱',needed:'Needed',waiting:'填写最初数量后显示',none:'无需操作',closing:'上冰箱',exp:'EXP',frozen:'Frozen',fresh:'当前fresh cake数量',target:'目标数量',actualDefrost:'实际解冻',actualFreeze:'实际冷冻量',fill:'填写数量',reset:'重置',save:'总结',saved:'盘点已保存',resetDone:'当天已重置',fillFirst:'请先填写最初数量',saveError:'保存失败：浏览器存储空间可能不足',check:'标记已完成'},
 ja:{date:'棚卸日',pending:'未カウント',completed:'カウント済み',today:(m,d,w)=>`今日は${m}月${d}日、${w}です。`,tomorrow:(w,y)=>`明日は${w}、${y?'納品日です！':'納品日ではありません！'}`,deliveryRule:'納品日ルール：最初の数量が5個以下の場合、1箱解凍します。',normalRule:'通常日ルール：Cake Sheetの翌日に必要な数量に合わせて解凍します。',
 defrostTip:'🧡 ケーキを解凍するときはお皿に置き、お皿に今日の日付シールを貼ってください！',
-freezeTip:'🧊 ケーキを冷凍するときは保存容器に入れ、日付シールと消費期限を記入してください！',opening:'19:00に棚卸',closingGroup:'閉店前に棚卸',upper:'上段冷蔵庫',lower:'下段冷蔵庫',needed:'必要作業',waiting:'最初の数量を入力すると表示',none:'作業なし',closing:'上段冷蔵庫',exp:'EXP',frozen:'Frozen',fresh:'現在のフレッシュケーキ数',target:'目標数量',actualDefrost:'実際の解凍',actualFreeze:'実際の冷凍数',fill:'数量を入力',reset:'リセット',save:'本日のケーキ数を確認',saved:'棚卸を保存しました',resetDone:'当日分をリセットしました',fillFirst:'最初の数量を入力してください',saveError:'保存できませんでした',check:'完了としてマーク'},
+freezeTip:'🧊 ケーキを冷凍するときは保存容器に入れ、日付シールと消費期限を記入してください！',opening:'19:00に棚卸',closingGroup:'閉店前に棚卸',upper:'上段冷蔵庫',lower:'下段冷蔵庫',needed:'必要作業',waiting:'最初の数量を入力すると表示',none:'作業なし',closing:'上段冷蔵庫',exp:'EXP',frozen:'Frozen',fresh:'現在のフレッシュケーキ数',target:'目標数量',actualDefrost:'実際の解凍',actualFreeze:'実際の冷凍数',fill:'数量を入力',reset:'リセット',save:'レビュー',saved:'棚卸を保存しました',resetDone:'当日分をリセットしました',fillFirst:'最初の数量を入力してください',saveError:'保存できませんでした',check:'完了としてマーク'},
 en:{date:'Stock date',pending:'To count',completed:'Counted',opening:'19:00 Count',closingGroup:'Before Closing Count',today:(m,d,w)=>`Today is ${w}, ${m}/${d}.`,tomorrow:(w,y)=>`Tomorrow is ${w} — ${y?'Delivery day!':'Not a delivery day!'}`,deliveryRule:'Delivery-day rule: if the opening quantity is 5 or less, defrost one box.',normalRule:'Non-delivery-day rule: defrost according to tomorrow’s required quantity on the Cake Sheet.',
 defrostTip:'🧡 When defrosting, place the cake on a plate and remember to attach today’s date label to the plate!',
-freezeTip:'🧊 When freezing, place the cake in a food container and attach a date label showing its expiry date!',upper:'Upper fridge',lower:'Lower fridge',needed:'Needed',waiting:'Enter opening quantity to see',none:'No action needed',closing:'Upper fridge',exp:'EXP',frozen:'Frozen',fresh:'Current fresh cake quantity',target:'Target',actualDefrost:'Actual defrost',actualFreeze:'Actual freeze qty',fill:'Enter qty',reset:'Reset',save:'Review Today\'s Cake Count',saved:'Count saved',resetDone:'Today has been reset',fillFirst:'Please enter the opening quantity first',saveError:'Could not save data',check:'Mark as completed'}
+freezeTip:'🧊 When freezing, place the cake in a food container and attach a date label showing its expiry date!',upper:'Upper fridge',lower:'Lower fridge',needed:'Needed',waiting:'Enter opening quantity to see',none:'No action needed',closing:'Upper fridge',exp:'EXP',frozen:'Frozen',fresh:'Current fresh cake quantity',target:'Target',actualDefrost:'Actual defrost',actualFreeze:'Actual freeze qty',fill:'Enter qty',reset:'Reset',save:'Review',saved:'Count saved',resetDone:'Today has been reset',fillFirst:'Please enter the opening quantity first',saveError:'Could not save data',check:'Mark as completed'}
 };
 let language='zh';
 function tr(k){return translations[language][k]??translations.zh[k]??k}
@@ -344,6 +349,8 @@ function showSavedChecklist(){
  const expiredEntries=cakes.map(([name])=>({name,exp:String(data[name]?.exp??'').trim()})).filter(x=>x.exp!==''&&Number(x.exp)!==0);
  $('expiredRows').innerHTML=expiredEntries.length?expiredEntries.map(x=>`<div class="expired-item-row"><span class="expired-cake-name">${esc(x.name)}</span><span class="expired-quantity">${esc(x.exp)}<small>pc</small></span></div>`).join(''):`<div class="expired-none">${labels.none}</div>`;
  $('savedPendingLabel').textContent=labels.pending;$('savedCompletedLabel').textContent=labels.completed;
+ $('reviewBackLabel').textContent=language==='zh'?'返回':language==='ja'?'戻る':'Back';
+ $('reviewResetLabel').textContent=tr('reset');
  const dateParts=$('date').value.split('-').map(Number);
  const reviewDateObj=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
  const weekday=reviewDateObj.toLocaleDateString(language==='zh'?'zh-CN':language==='ja'?'ja-JP':'en-GB',{weekday:'long'});
@@ -376,15 +383,57 @@ function hideSavedChecklist(){
  document.body.classList.remove('saved-page-open');
 }
 $('savedChecklistBack').addEventListener('click',hideSavedChecklist);
+$('reviewReset').addEventListener('click',()=>{
+ const old=document.getElementById('reviewResetConfirm');
+ if(old)old.remove();
+ const modal=document.createElement('div');
+ modal.id='reviewResetConfirm';
+ modal.className='cake-reset-confirm';
+ const title=language==='zh'?'确认重置 Review？':language==='ja'?'Reviewをリセットしますか？':'Reset Review?';
+ const message=language==='zh'?'确定要清除今天 Review 页面中的所有勾选记录吗？':language==='ja'?'今日のReviewページのチェック記録をすべて消去しますか？':'This will clear all Review checkmarks for today.';
+ const cancel=language==='zh'?'取消':language==='ja'?'キャンセル':'Cancel';
+ const yes=language==='zh'?'是，重置':language==='ja'?'はい、リセット':'Yes, reset';
+ modal.innerHTML=`<div class="cake-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="reviewResetTitle"><strong id="reviewResetTitle">${title}</strong><p>${message}</p><div class="cake-reset-actions"><button type="button" class="cake-reset-cancel">${cancel}</button><button type="button" class="cake-reset-yes">${yes}</button></div></div>`;
+ document.body.appendChild(modal);
+ modal.querySelector('.cake-reset-cancel').addEventListener('click',()=>modal.remove());
+ modal.querySelector('.cake-reset-yes').addEventListener('click',()=>{
+  try{localStorage.removeItem(savedCheckKey())}catch(e){}
+  modal.remove();
+  showSavedChecklist();
+ });
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+});
+
 $('reviewLanguage').addEventListener('change',e=>{$('language').value=e.target.value;language=e.target.value;applyLanguage();$('reviewLanguage').value=language;showSavedChecklist()});
 window.addEventListener('pagehide',()=>{persist()});
-$('reset').addEventListener('click',()=>{if(confirm('重置当天所有输入和操作记录？')){data=freshRecord();persist();render();notify(tr('resetDone'))}});
+$('reset').addEventListener('click',()=>{
+ const existing=document.getElementById('cakeResetConfirm');
+ if(existing)existing.remove();
+ const modal=document.createElement('div');
+ modal.id='cakeResetConfirm';
+ modal.className='cake-reset-confirm';
+ const title=language==='zh'?'确认重置？':language==='ja'?'リセットしますか？':'Confirm reset?';
+ const message=language==='zh'?'选择确认后，将清除当天所有填写的内容。':language==='ja'?'確認すると、今日入力したすべての内容が消去されます。':'Confirming will clear all entries for today.';
+ const cancel=language==='zh'?'取消':language==='ja'?'キャンセル':'Cancel';
+ const yes=language==='zh'?'是，重置':language==='ja'?'はい、リセット':'Yes, reset';
+ modal.innerHTML=`<div class="cake-reset-dialog" role="dialog" aria-modal="true" aria-labelledby="cakeResetTitle"><strong id="cakeResetTitle">${title}</strong><p>${message}</p><div class="cake-reset-actions"><button type="button" class="cake-reset-cancel">${cancel}</button><button type="button" class="cake-reset-yes">${yes}</button></div></div>`;
+ document.body.appendChild(modal);
+ modal.querySelector('.cake-reset-cancel').addEventListener('click',()=>modal.remove());
+ modal.querySelector('.cake-reset-yes').addEventListener('click',()=>{
+  data=freshRecord();
+  const saved=persist();
+  render();
+  modal.remove();
+  if(saved)notify(tr('resetDone'));
+ });
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+});
 try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate();applyLanguage();
 </script>
 
 
 <style>
-/* V101: Expired heading and cake rows share one enclosing panel. */
+/* V104: Expired heading and cake rows share one enclosing panel. */
 .expired-list>.expired-heading{border-bottom:1px solid #f0d5d5!important;border-radius:0!important}
 .expired-list>#expiredRows{display:block!important}
 .expired-section{
@@ -461,7 +510,7 @@ try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate
 </body>
 
 <style>
-/* V101: Match the checklist table width and remove all Expired divider/border lines. */
+/* V104: Match the checklist table width and remove all Expired divider/border lines. */
 .expired-section{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
 .expired-list{width:100%!important;box-sizing:border-box!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
 .expired-list>.expired-heading{border:0!important}
@@ -472,7 +521,7 @@ try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate
 
 
 <style>
-/* V101: Extend Expired to the same visible edges as the checklist table and badge the item count. */
+/* V104: Extend Expired to the same visible edges as the checklist table and badge the item count. */
 .saved-checklist-content .expired-section{
   width:calc(100% + 12px)!important;
   max-width:none!important;
@@ -503,7 +552,7 @@ try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate
 
 
 <style>
-/* V101: align Expired to the checklist content edges; slightly enlarge the count badge. */
+/* V104: align Expired to the checklist content edges; slightly enlarge the count badge. */
 #savedChecklistPage .saved-checklist-content .expired-section{
   width:100%!important;
   max-width:none!important;
@@ -527,12 +576,477 @@ try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate
 
 
 <style>
-/* V101: inset the entire Expired panel slightly from the checklist content edges. */
+/* V104: inset the entire Expired panel slightly from the checklist content edges. */
 #savedChecklistPage .saved-checklist-content .expired-list{
   width:calc(100% - 36px)!important;
   max-width:none!important;
   margin:0 auto!important;
   box-sizing:border-box!important;
+}
+</style>
+
+
+<style>
+/* V104: fixed home action bar with reset left, counters centered, and Review right. */
+main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+.bottom{
+  position:fixed!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  z-index:60!important;
+  width:100%!important;
+  max-width:480px!important;
+  margin:0 auto!important;
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:8px!important;
+  background:var(--paper)!important;
+  box-shadow:0 -4px 18px #30251d18!important;
+}
+.bottom #reset{grid-column:1!important;white-space:nowrap!important;padding:10px 12px!important}
+.bottom .floating-stats{
+  position:static!important;
+  left:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  z-index:auto!important;
+  grid-column:2!important;
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  gap:5px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.bottom .floating-stats .stat{
+  flex:1!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:1px!important;
+  padding:3px 2px!important;
+  border:0!important;
+  background:transparent!important;
+  color:var(--ink)!important;
+}
+.bottom .floating-stats .stat small{font-size:10px!important;white-space:nowrap!important}
+.bottom .floating-stats .stat strong{font-size:18px!important;line-height:1.1!important}
+.bottom #save{grid-column:3!important;flex:none!important;white-space:nowrap!important;padding:10px 12px!important;font-size:12px!important}
+</style>
+
+
+<style>
+/* V104: translucent frosted-glass bottom controls with soft shadows. */
+.bottom{
+  background:rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+  backdrop-filter:blur(18px) saturate(145%)!important;
+  box-shadow:0 -5px 22px rgba(35,28,22,.14)!important;
+  border-top:1px solid rgba(255,255,255,.22)!important;
+}
+.bottom #reset,
+.bottom #save{
+  background:rgba(255,255,255,.16)!important;
+  color:var(--ink)!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  border-radius:14px!important;
+  -webkit-backdrop-filter:blur(14px)!important;
+  backdrop-filter:blur(14px)!important;
+  box-shadow:0 4px 14px rgba(35,28,22,.16)!important;
+}
+.bottom #save{
+  background:rgba(53,109,84,.42)!important;
+  color:#fff!important;
+  border-color:rgba(255,255,255,.2)!important;
+}
+.bottom .floating-stats .stat{
+  border:1px solid rgba(255,255,255,.24)!important;
+  border-radius:13px!important;
+  background:rgba(255,255,255,.15)!important;
+  -webkit-backdrop-filter:blur(14px)!important;
+  backdrop-filter:blur(14px)!important;
+  box-shadow:0 4px 14px rgba(35,28,22,.13)!important;
+  padding:5px 4px!important;
+}
+</style>
+
+
+<style>
+/* V104: three separate floating glass pieces; restore V100 inline counter layout in a narrower center pill. */
+.bottom{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  padding:8px 12px calc(9px + env(safe-area-inset-bottom))!important;
+  gap:8px!important;
+}
+.bottom #reset,
+.bottom #save{
+  min-height:42px!important;
+  border-radius:14px!important;
+  background:rgba(255,255,255,.17)!important;
+  border:1px solid rgba(255,255,255,.3)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(150%)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;
+  box-shadow:0 4px 16px rgba(35,28,22,.2)!important;
+}
+.bottom #save{
+  background:rgba(53,109,84,.48)!important;
+  color:#fff!important;
+}
+.bottom .floating-stats{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  max-width:230px!important;
+  padding:5px!important;
+  gap:5px!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  border-radius:14px!important;
+  background:rgba(255,255,255,.16)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(150%)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;
+  box-shadow:0 4px 16px rgba(35,28,22,.18)!important;
+}
+.bottom .floating-stats .stat{
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  padding:5px 6px!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  border-radius:9px!important;
+  background:rgba(255,255,255,.12)!important;
+  box-shadow:none!important;
+  color:#fff!important;
+}
+.bottom .floating-stats .stat small{
+  font-size:11px!important;
+  color:#fff!important;
+}
+.bottom .floating-stats .stat strong{
+  font-size:16px!important;
+  line-height:1!important;
+  color:#fff!important;
+}
+</style>
+
+
+<style>
+/* V105: strengthen the home Review/Todays count action to match the progress pills. */
+.bottom #save{
+  min-height:42px!important;
+  padding:0 12px!important;
+  border-radius:13px!important;
+  background:rgba(53,109,84,.92)!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  color:#fff!important;
+  font-size:12px!important;
+  line-height:1.15!important;
+  font-weight:800!important;
+  letter-spacing:0!important;
+  -webkit-backdrop-filter:blur(12px) saturate(145%)!important;
+  backdrop-filter:blur(12px) saturate(145%)!important;
+  box-shadow:0 4px 14px rgba(35,28,22,.18)!important;
+  white-space:nowrap!important;
+}
+/* Review footer: three separate glass surfaces, arranged Back / progress / Reset. */
+.saved-checklist-footer{
+  position:fixed!important;
+  left:0!important;right:0!important;bottom:0!important;
+  z-index:50!important;
+  display:grid!important;
+  grid-template-columns:minmax(76px,1fr) minmax(0,2.1fr) minmax(76px,1fr)!important;
+  align-items:center!important;
+  gap:8px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:8px 12px calc(9px + env(safe-area-inset-bottom))!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.review-footer-action,
+.review-footer-stats{
+  min-width:0!important;
+  min-height:42px!important;
+  box-sizing:border-box!important;
+  border:1px solid rgba(255,255,255,.3)!important;
+  border-radius:14px!important;
+  background:rgba(255,255,255,.2)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(150%)!important;
+  backdrop-filter:blur(18px) saturate(150%)!important;
+  box-shadow:0 4px 16px rgba(35,28,22,.2)!important;
+}
+.review-footer-action{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;padding:0 7px!important;
+  color:#fff!important;font-size:12px!important;font-weight:800!important;
+  white-space:nowrap!important;
+}
+.review-footer-action span:first-child{font-size:18px!important;line-height:1!important}
+.review-footer-stats{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:center!important;gap:5px!important;padding:5px!important;
+}
+.review-footer-stats>div{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:center!important;gap:5px!important;min-width:0!important;
+  padding:5px 6px!important;border:1px solid rgba(255,255,255,.22)!important;
+  border-radius:9px!important;background:rgba(255,255,255,.12)!important;
+  color:#fff!important;
+}
+.review-footer-stats small{font-size:11px!important;color:#fff!important;white-space:nowrap!important}
+.review-footer-stats strong{font-size:16px!important;line-height:1!important;color:#fff!important}
+.review-reset{background:rgba(53,109,84,.72)!important}
+#savedChecklistPage{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
+#savedChecklistPage>.saved-back-row{display:none!important}
+@media(max-width:380px){
+ .saved-checklist-footer{grid-template-columns:minmax(65px,.9fr) minmax(0,2fr) minmax(65px,.9fr)!important;gap:5px!important;padding-left:8px!important;padding-right:8px!important}
+ .review-footer-action{font-size:11px!important;padding:0 4px!important}
+ .review-footer-stats{gap:3px!important;padding:4px!important}
+ .review-footer-stats>div{gap:3px!important;padding:4px 3px!important}
+ .review-footer-stats small{font-size:10px!important}
+ .review-footer-stats strong{font-size:15px!important}
+}
+</style>
+
+
+<style>
+/* V106: solid theme-matched home footer blocks; no translucent glass. */
+.bottom{
+  background:var(--paper)!important;
+  border:0!important;
+  box-shadow:0 -3px 14px rgba(48,42,36,.10)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.bottom #reset{
+  min-height:42px!important;
+  padding:0 10px!important;
+  font-size:11px!important;
+  font-weight:750!important;
+  color:var(--green)!important;
+  background:var(--greenbg)!important;
+  border:1px solid #d5e5d8!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+}
+.bottom #reset .reset-icon{font-size:16px!important}
+.bottom #save{
+  min-height:42px!important;
+  padding:0 12px!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  color:#fff!important;
+  background:var(--green)!important;
+  border:1px solid var(--green)!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.bottom .floating-stats{
+  background:var(--greenbg)!important;
+  border:1px solid #d5e5d8!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  padding:4px!important;
+}
+.bottom .floating-stats .stat{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:var(--green)!important;
+}
+.bottom .floating-stats .stat small,
+.bottom .floating-stats .stat strong{color:var(--green)!important}
+
+/* Review footer: pale-green outer actions and a wider solid dark-green stats panel. */
+.saved-checklist-footer{
+  grid-template-columns:minmax(66px,.78fr) minmax(0,3fr) minmax(66px,.78fr)!important;
+  gap:8px!important;
+  padding:8px 12px calc(9px + env(safe-area-inset-bottom))!important;
+  background:var(--paper)!important;
+  border:0!important;
+  box-shadow:0 -3px 14px rgba(48,42,36,.10)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.review-footer-action,
+.review-footer-stats{
+  min-height:44px!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.review-footer-action{
+  padding:0 5px!important;
+  font-size:10px!important;
+  font-weight:750!important;
+  color:var(--green)!important;
+  background:var(--greenbg)!important;
+  border:1px solid #d5e5d8!important;
+}
+.review-footer-action span:first-child{font-size:16px!important}
+.review-footer-stats{
+  width:100%!important;
+  min-width:0!important;
+  padding:5px 7px!important;
+  gap:7px!important;
+  background:var(--green)!important;
+  border:1px solid var(--green)!important;
+}
+.review-footer-stats>div{
+  flex:1 1 0!important;
+  width:50%!important;
+  min-width:0!important;
+  min-height:32px!important;
+  padding:4px 8px!important;
+  gap:6px!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+  color:#fff!important;
+}
+.review-footer-stats small{font-size:11px!important;color:#e7f1e9!important}
+.review-footer-stats strong{font-size:17px!important;color:#fff!important}
+.review-reset{background:var(--greenbg)!important}
+@media(max-width:380px){
+ .saved-checklist-footer{
+  grid-template-columns:minmax(60px,.72fr) minmax(0,3fr) minmax(60px,.72fr)!important;
+  gap:5px!important;padding-left:8px!important;padding-right:8px!important;
+ }
+ .review-footer-action{font-size:9px!important;padding:0 3px!important}
+ .review-footer-stats{gap:4px!important;padding:4px 5px!important}
+ .review-footer-stats>div{gap:4px!important;padding:4px 5px!important}
+ .review-footer-stats small{font-size:10px!important}
+ .review-footer-stats strong{font-size:16px!important}
+}
+</style>
+
+
+<style>
+/* V107: remove the continuous footer slab; only the three controls have surfaces. */
+.bottom{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  padding:8px 12px calc(9px + env(safe-area-inset-bottom))!important;
+  gap:9px!important;
+}
+.bottom #reset,
+.bottom .floating-stats,
+.bottom #save{
+  border-radius:12px!important;
+  box-shadow:0 2px 8px rgba(48,42,36,.08)!important;
+}
+.bottom #reset{
+  background:var(--greenbg)!important;
+  border:1px solid #d5e5d8!important;
+}
+.bottom .floating-stats{
+  background:var(--greenbg)!important;
+  border:1px solid #d5e5d8!important;
+}
+.bottom #save{
+  background:var(--green)!important;
+  border:1px solid var(--green)!important;
+}
+.saved-checklist-footer{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  gap:9px!important;
+  padding:8px 12px calc(9px + env(safe-area-inset-bottom))!important;
+}
+.review-back,
+.review-reset{
+  background:var(--greenbg)!important;
+  border:1px solid #d5e5d8!important;
+}
+.review-footer-stats{
+  background:var(--green)!important;
+  border:1px solid var(--green)!important;
+}
+@media(max-width:380px){
+ .saved-checklist-footer{gap:6px!important}
+}
+</style>
+
+
+<style>
+/* V108: white home progress labels/values; expand the center panel to occupy the middle track. */
+.bottom{
+  grid-template-columns:minmax(66px,.78fr) minmax(0,3.6fr) minmax(66px,.78fr)!important;
+}
+.bottom .floating-stats{
+  width:100%!important;
+  min-width:0!important;
+  min-height:44px!important;
+  padding:4px 8px!important;
+  display:flex!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  background:var(--green)!important;
+  border:1px solid var(--green)!important;
+}
+.bottom .floating-stats .stat{
+  flex:1 1 0!important;
+  width:50%!important;
+  min-width:0!important;
+  color:#fff!important;
+}
+.bottom .floating-stats .stat small,
+.bottom .floating-stats .stat strong{
+  color:#fff!important;
+}
+
+/* Review page: both progress counters sit on a solid dark-green shared panel. */
+.saved-checklist-footer{
+  grid-template-columns:minmax(66px,.78fr) minmax(0,3.6fr) minmax(66px,.78fr)!important;
+}
+.review-footer-stats{
+  width:100%!important;
+  min-width:0!important;
+  background:var(--green)!important;
+  border:1px solid var(--green)!important;
+}
+.review-footer-stats>div{
+  background:transparent!important;
+  color:#fff!important;
+}
+.review-footer-stats small,
+.review-footer-stats strong{
+  color:#fff!important;
+}
+@media(max-width:380px){
+ .bottom{grid-template-columns:minmax(60px,.72fr) minmax(0,3.6fr) minmax(60px,.72fr)!important}
+ .saved-checklist-footer{grid-template-columns:minmax(60px,.72fr) minmax(0,3.6fr) minmax(60px,.72fr)!important}
 }
 </style>
 
@@ -2113,7 +2627,7 @@ header.review-fixed-header{
 </style>
 
 <style>
-/* V101: center and highlight the Expired table; add the wastage reminder */
+/* V104: center and highlight the Expired table; add the wastage reminder */
 .expired-section{
   width:calc(100% - 24px)!important;
   max-width:420px!important;
@@ -2138,3 +2652,353 @@ header.review-fixed-header{
 .expired-table td{color:#713f3f!important}
 .expired-table .expired-none{color:#985454!important}
 </style>
+
+<style id="v109-footer-final-override">
+/* V109: force the progress panels to occupy the complete middle grid track. */
+.bottom{
+  display:grid!important;
+  grid-template-columns:44px minmax(0,1fr) 44px!important;
+  column-gap:8px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+.bottom .floating-stats{
+  display:flex!important;
+  grid-column:2!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  justify-content:stretch!important;
+  align-items:stretch!important;
+  padding:5px 8px!important;
+  background:var(--green)!important;
+  border:1px solid var(--green)!important;
+  border-radius:12px!important;
+}
+.bottom .floating-stats .stat{
+  display:flex!important;
+  flex:1 1 50%!important;
+  width:50%!important;
+  min-width:0!important;
+  justify-content:center!important;
+  color:#fff!important;
+}
+.bottom .floating-stats .stat small,
+.bottom .floating-stats .stat strong{
+  color:#fff!important;
+}
+
+/* Review progress wrapper itself is a solid dark-green block, not transparent/glass. */
+.saved-checklist-footer{
+  display:grid!important;
+  grid-template-columns:44px minmax(0,1fr) 44px!important;
+  column-gap:8px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+.saved-checklist-footer .review-footer-stats{
+  display:flex!important;
+  grid-column:2!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:space-evenly!important;
+  gap:8px!important;
+  padding:6px 8px!important;
+  background:#356d54!important;
+  border:1px solid #356d54!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.saved-checklist-footer .review-footer-stats>div{
+  flex:1 1 50%!important;
+  min-width:0!important;
+  justify-content:center!important;
+  background:transparent!important;
+  border:0!important;
+  color:#fff!important;
+}
+.saved-checklist-footer .review-footer-stats small,
+.saved-checklist-footer .review-footer-stats strong{
+  color:#fff!important;
+}
+@media(max-width:380px){
+  .bottom{grid-template-columns:40px minmax(0,1fr) 40px!important;column-gap:6px!important}
+  .saved-checklist-footer{grid-template-columns:40px minmax(0,1fr) 40px!important;column-gap:6px!important}
+}
+</style>
+
+<style id="v110-home-progress-width">
+/* Hard override: left/right actions use fixed narrow tracks; progress fills all remaining width. */
+main .bottom{
+  display:grid!important;
+  grid-template-columns: max-content minmax(0,1fr) max-content!important;
+  grid-auto-columns:unset!important;
+  align-items:stretch!important;
+  column-gap:8px!important;
+  width:100%!important;
+  max-width:480px!important;
+  box-sizing:border-box!important;
+}
+main .bottom > #reset{grid-column:1!important;grid-row:1!important;justify-self:start!important;width:auto!important}
+main .bottom > .floating-stats{
+  grid-column:2!important;grid-row:1!important;
+  display:flex!important;flex-direction:row!important;
+  justify-self:stretch!important;align-self:stretch!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;padding:5px 8px!important;box-sizing:border-box!important;
+  background:var(--green)!important;border:1px solid var(--green)!important;
+}
+main .bottom > .floating-stats > .stat{
+  flex:1 1 0!important;width:50%!important;min-width:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  color:#fff!important;
+}
+main .bottom > .floating-stats > .stat small,
+main .bottom > .floating-stats > .stat strong{color:#fff!important}
+main .bottom > #save{grid-column:3!important;grid-row:1!important;justify-self:end!important;width:auto!important;flex:none!important}
+</style>
+
+<style id="v111-footer-uniform-height-shadow">
+/* V111: consistent footer control height and matching soft elevation. */
+main .bottom{
+  align-items:stretch!important;
+}
+main .bottom > #reset,
+main .bottom > .floating-stats,
+main .bottom > #save{
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  box-sizing:border-box!important;
+  align-self:stretch!important;
+  border-radius:12px!important;
+  box-shadow:0 3px 10px rgba(38,48,40,.18),0 1px 3px rgba(38,48,40,.10)!important;
+}
+main .bottom > #reset,
+main .bottom > #save{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+}
+main .bottom > .floating-stats{
+  align-items:center!important;
+  padding-top:4px!important;
+  padding-bottom:4px!important;
+}
+.saved-checklist-footer{
+  align-items:stretch!important;
+}
+.saved-checklist-footer > .review-footer-action,
+.saved-checklist-footer > .review-footer-stats{
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  box-sizing:border-box!important;
+  align-self:stretch!important;
+  border-radius:12px!important;
+  box-shadow:0 3px 10px rgba(38,48,40,.18),0 1px 3px rgba(38,48,40,.10)!important;
+}
+.saved-checklist-footer > .review-footer-action{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+}
+.saved-checklist-footer > .review-footer-stats{
+  align-items:center!important;
+  padding-top:4px!important;
+  padding-bottom:4px!important;
+}
+</style>
+
+<style id="v112-review-round-actions-summary-label">
+/* Review footer actions are icon-only circles; progress panel stays rectangular. */
+.saved-checklist-footer > .review-footer-action{
+  width:46px!important;
+  min-width:46px!important;
+  max-width:46px!important;
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  padding:0!important;
+  border-radius:50%!important;
+  aspect-ratio:1/1!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+}
+.saved-checklist-footer > .review-footer-action #reviewBackLabel,
+.saved-checklist-footer > .review-footer-action #reviewResetLabel{
+  display:none!important;
+}
+.saved-checklist-footer > .review-footer-action span:first-child{
+  display:block!important;
+  margin:0!important;
+  font-size:20px!important;
+  line-height:1!important;
+}
+</style>
+
+<style id="v113-reset-confirm-yellow-summary-compact-footer">
+/* Summary action: warm yellow surface with dark-green lettering. */
+main .bottom > #save{
+  background:#f2cf55!important;
+  border:1px solid #e5bf43!important;
+  color:#28583f!important;
+  box-shadow:0 3px 10px rgba(38,48,40,.18),0 1px 3px rgba(38,48,40,.10)!important;
+}
+/* Slightly shorter, consistent controls on both fixed footers. */
+main .bottom > #reset,
+main .bottom > .floating-stats,
+main .bottom > #save,
+.saved-checklist-footer > .review-footer-action,
+.saved-checklist-footer > .review-footer-stats{
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+}
+.saved-checklist-footer > .review-footer-action{
+  width:40px!important;
+  min-width:40px!important;
+  max-width:40px!important;
+}
+</style>
+
+<style id="v114-custom-reset-confirm-short-footer">
+.cake-reset-confirm{
+ position:fixed!important;inset:0!important;z-index:9999!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:20px!important;box-sizing:border-box!important;
+ background:rgba(24,31,26,.42)!important;
+}
+.cake-reset-dialog{
+ width:min(100%,320px)!important;padding:20px!important;box-sizing:border-box!important;
+ border-radius:18px!important;background:#fffdf8!important;color:var(--ink)!important;
+ box-shadow:0 12px 36px rgba(0,0,0,.24)!important;text-align:center!important;
+}
+.cake-reset-dialog>strong{display:block!important;font-size:17px!important;font-weight:900!important}
+.cake-reset-dialog>p{margin:10px 0 18px!important;font-size:13px!important;line-height:1.5!important}
+.cake-reset-actions{display:flex!important;gap:10px!important}
+.cake-reset-actions button{
+ flex:1!important;min-height:40px!important;padding:0 10px!important;border-radius:10px!important;
+ font-size:13px!important;font-weight:800!important;
+}
+.cake-reset-cancel{background:#eee9df!important;color:var(--ink)!important}
+.cake-reset-yes{background:var(--green)!important;color:#fff!important}
+main .bottom > #reset,
+main .bottom > .floating-stats,
+main .bottom > #save,
+.saved-checklist-footer > .review-footer-action,
+.saved-checklist-footer > .review-footer-stats{
+ height:36px!important;min-height:36px!important;max-height:36px!important;
+}
+.saved-checklist-footer > .review-footer-action{
+ width:36px!important;min-width:36px!important;max-width:36px!important;
+}
+</style>
+
+<style id="v115-centered-reset-dialog-fix">
+.cake-reset-confirm{
+ position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;
+ z-index:2147483000!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;
+ padding:20px!important;box-sizing:border-box!important;
+ background:rgba(24,31,26,.48)!important;overflow:auto!important;
+}
+.cake-reset-confirm .cake-reset-dialog{
+ position:relative!important;left:auto!important;top:auto!important;
+ transform:none!important;margin:auto!important;
+ width:min(100%,320px)!important;max-height:calc(100% - 40px)!important;
+ overflow:auto!important;
+}
+</style>
+
+<style id="v116-viewport-center-and-shorter-footer">
+/* Keep reset dialogs centered against the full visible screen, above all page bars. */
+.cake-reset-confirm{
+ position:fixed!important;
+ inset:0!important;
+ width:100vw!important;
+ height:100vh!important;
+ height:100dvh!important;
+ z-index:2147483647!important;
+ display:block!important;
+ padding:0!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+ background:rgba(24,31,26,.48)!important;
+ overflow:hidden!important;
+}
+.cake-reset-confirm .cake-reset-dialog{
+ position:absolute!important;
+ top:50%!important;
+ left:50%!important;
+ right:auto!important;
+ bottom:auto!important;
+ transform:translate(-50%,-50%)!important;
+ margin:0!important;
+ width:min(calc(100vw - 40px),320px)!important;
+ max-height:calc(100dvh - 40px)!important;
+ overflow:auto!important;
+ padding:16px!important;
+}
+.cake-reset-confirm .cake-reset-dialog>p{margin:8px 0 14px!important}
+.cake-reset-confirm .cake-reset-actions button{min-height:36px!important}
+main .bottom > #reset,
+main .bottom > .floating-stats,
+main .bottom > #save,
+.saved-checklist-footer > .review-footer-action,
+.saved-checklist-footer > .review-footer-stats{
+ height:32px!important;min-height:32px!important;max-height:32px!important;
+}
+.saved-checklist-footer > .review-footer-action{
+ width:32px!important;min-width:32px!important;max-width:32px!important;
+}
+</style>
+
+<style id="v117-center-toast-and-align-review-footer">
+/* The brown "saved/reset" toast is a status message, not the confirmation dialog. */
+#toast.toast{
+ position:fixed!important;
+ top:50%!important;
+ left:50%!important;
+ right:auto!important;
+ bottom:auto!important;
+ transform:translate(-50%,-50%)!important;
+ z-index:2147483647!important;
+ margin:0!important;
+ max-width:calc(100vw - 40px)!important;
+ white-space:normal!important;
+ text-align:center!important;
+ box-sizing:border-box!important;
+}
+/* Match Review footer's screen-edge inset to the Home footer. */
+.saved-checklist-footer{
+ left:0!important;
+ right:0!important;
+ bottom:0!important;
+ padding:8px 12px calc(8px + env(safe-area-inset-bottom))!important;
+}
+/* Keep the footer controls at the compact height used on Home. */
+.saved-checklist-footer > .review-footer-action,
+.saved-checklist-footer > .review-footer-stats{
+ height:32px!important;
+ min-height:32px!important;
+ max-height:32px!important;
+}
+.saved-checklist-footer > .review-footer-action{
+ width:32px!important;
+ min-width:32px!important;
+ max-width:32px!important;
+}
+</style>
+
