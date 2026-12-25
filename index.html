@@ -105,6 +105,19 @@ main>*{min-width:0;max-width:100%}
 .notice.collapsed .rule{display:block!important}
 .notice.collapsed .safety-tips{display:none!important}
 .notice.collapsed .date-announcement{margin-bottom:4px}
+
+/* V91: prevent mobile text autosizing and compact the fixed top area */
+html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+@media(max-width:599px){
+  header .brand,.review-fixed-header .brand{font-size:18px!important;line-height:1.1!important;letter-spacing:-.45px!important}
+  header #language,.review-fixed-header #reviewLanguage{font-size:11px!important;line-height:1.2!important}
+  .notice h1{font-size:12px!important;line-height:1.25!important;margin-bottom:5px!important}
+  .notice .date-announcement{font-size:10px!important;line-height:1.25!important}
+  .notice .rule{font-size:9px!important;line-height:1.25!important}
+  .notice .safety-tips,.notice .tip-row,.notice .tip-copy{font-size:8px!important;line-height:1.25!important}
+  .notice .notice-toggle{font-size:12px!important}
+}
+
 </style>
 </head>
 <body>
@@ -169,13 +182,13 @@ let allData={},data={};
 const translations = {
 zh:{date:'盘点日期',pending:'待数',completed:'已数',today:(m,d,w)=>`今天是${m}月${d}日，${w}。`,tomorrow:(w,y)=>`明天是${w}，${y?'是配送日！':'不是配送日！'}`,deliveryRule:'配送日规则：蛋糕最初数量少于等于 5，需要解冻一盒。',normalRule:'非配送日规则：按照 Cake Sheet 上明日所需的数量解冻。',
 defrostTip:'🧡 解冻蛋糕时，请将蛋糕放在盘子上，并记得在盘子上贴上今天的日期贴纸！',
-freezeTip:'🧊 冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！',opening:'19:00 清点',closingGroup:'闭店前清点',upper:'上冰箱',lower:'下冰箱',needed:'Needed',waiting:'填写最初数量后显示',none:'无需操作',closing:'上冰箱',exp:'EXP',frozen:'Frozen',fresh:'当前新鲜蛋糕数量',target:'目标数量',actualDefrost:'实际解冻',actualFreeze:'实际冷冻量',fill:'填写数量',reset:'重置',save:'今日蛋糕盘点检查',saved:'盘点已保存',resetDone:'当天已重置',fillFirst:'请先填写最初数量',saveError:'保存失败：浏览器存储空间可能不足',check:'标记已完成'},
+freezeTip:'🧊 冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！',opening:'19:00 清点',closingGroup:'闭店前清点',upper:'上冰箱',lower:'下冰箱',needed:'Needed',waiting:'填写最初数量后显示',none:'无需操作',closing:'上冰箱',exp:'EXP',frozen:'Frozen',fresh:'当前fresh cake数量',target:'目标数量',actualDefrost:'实际解冻',actualFreeze:'实际冷冻量',fill:'填写数量',reset:'重置',save:'今日蛋糕盘点检查',saved:'盘点已保存',resetDone:'当天已重置',fillFirst:'请先填写最初数量',saveError:'保存失败：浏览器存储空间可能不足',check:'标记已完成'},
 ja:{date:'棚卸日',pending:'未カウント',completed:'カウント済み',today:(m,d,w)=>`今日は${m}月${d}日、${w}です。`,tomorrow:(w,y)=>`明日は${w}、${y?'納品日です！':'納品日ではありません！'}`,deliveryRule:'納品日ルール：最初の数量が5個以下の場合、1箱解凍します。',normalRule:'通常日ルール：Cake Sheetの翌日に必要な数量に合わせて解凍します。',
 defrostTip:'🧡 ケーキを解凍するときはお皿に置き、お皿に今日の日付シールを貼ってください！',
 freezeTip:'🧊 ケーキを冷凍するときは保存容器に入れ、日付シールと消費期限を記入してください！',opening:'19:00に棚卸',closingGroup:'閉店前に棚卸',upper:'上段冷蔵庫',lower:'下段冷蔵庫',needed:'必要作業',waiting:'最初の数量を入力すると表示',none:'作業なし',closing:'上段冷蔵庫',exp:'EXP',frozen:'Frozen',fresh:'現在のフレッシュケーキ数',target:'目標数量',actualDefrost:'実際の解凍',actualFreeze:'実際の冷凍数',fill:'数量を入力',reset:'リセット',save:'本日のケーキ数を確認',saved:'棚卸を保存しました',resetDone:'当日分をリセットしました',fillFirst:'最初の数量を入力してください',saveError:'保存できませんでした',check:'完了としてマーク'},
-en:{date:'Stock date',pending:'To count',completed:'Counted',today:(m,d,w)=>`Today is ${w}, ${m}/${d}.`,tomorrow:(w,y)=>`Tomorrow is ${w} — ${y?'Delivery day!':'Not a delivery day!'}`,deliveryRule:'Delivery-day rule: if the opening quantity is 5 or less, defrost one box.',normalRule:'Non-delivery-day rule: defrost according to tomorrow’s required quantity on the Cake Sheet.',
+en:{date:'Stock date',pending:'To count',completed:'Counted',opening:'19:00 Count',closingGroup:'Before Closing Count',today:(m,d,w)=>`Today is ${w}, ${m}/${d}.`,tomorrow:(w,y)=>`Tomorrow is ${w} — ${y?'Delivery day!':'Not a delivery day!'}`,deliveryRule:'Delivery-day rule: if the opening quantity is 5 or less, defrost one box.',normalRule:'Non-delivery-day rule: defrost according to tomorrow’s required quantity on the Cake Sheet.',
 defrostTip:'🧡 When defrosting, place the cake on a plate and remember to attach today’s date label to the plate!',
-freezeTip:'🧊 When freezing, place the cake in a food container and attach a date label showing its expiry date!',upper:'Upper fridge',lower:'Lower fridge',needed:'Needed',waiting:'Enter opening quantity to see',none:'No action needed',closing:'Upper fridge',exp:'EXP',frozen:'Frozen',fresh:'Fresh · Current',target:'Target',actualDefrost:'Actual defrost',actualFreeze:'Actual freeze qty',fill:'Enter qty',reset:'Reset',save:'Review Today\'s Cake Count',saved:'Count saved',resetDone:'Today has been reset',fillFirst:'Please enter the opening quantity first',saveError:'Could not save data',check:'Mark as completed'}
+freezeTip:'🧊 When freezing, place the cake in a food container and attach a date label showing its expiry date!',upper:'Upper fridge',lower:'Lower fridge',needed:'Needed',waiting:'Enter opening quantity to see',none:'No action needed',closing:'Upper fridge',exp:'EXP',frozen:'Frozen',fresh:'Current fresh cake quantity',target:'Target',actualDefrost:'Actual defrost',actualFreeze:'Actual freeze qty',fill:'Enter qty',reset:'Reset',save:'Review Today\'s Cake Count',saved:'Count saved',resetDone:'Today has been reset',fillFirst:'Please enter the opening quantity first',saveError:'Could not save data',check:'Mark as completed'}
 };
 let language='zh';
 function tr(k){return translations[language][k]??translations.zh[k]??k}
@@ -218,9 +231,7 @@ function recommendation(n){
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function numInput(n,k,label,placeholder=''){const v=data[n][k]??'';return `<div class="field"><label>${label}</label><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="${placeholder}" value="${esc(v)}" data-cake="${esc(n)}" data-field="${k}"></div>`}
 function miniCheckItem(n,item,x,index=0){
- const key=item.toLowerCase();
- const checks=x.checkItems||{};
- return `<span class="mini-check-item"><span><span class="mini-check-number">${index===0?"①":"②"}</span> ${item} ${esc(n)}</span><label class="mini-check"><input type="checkbox" aria-label="${item} ${esc(n)} completed" data-mini-check="${esc(n)}" data-item="${key}" data-slot="0" ${checks[key+'_0']?'checked':''}><i></i></label></span>`;
+ return `<span class="mini-check-item"><span><span class="mini-check-number">${index===0?"①":"②"}</span> ${item} ${esc(n)}</span></span>`;
 }
 function setTip(textId,iconId,value){
  const match=String(value).match(/^(\S+)\s*/);
@@ -244,14 +255,22 @@ function render(){
   ['Seasonal','seasonal',['Matcha Bûche de Noël']]
  ];
  const keyForCake=n=>categoryGroups.find(g=>g[2].includes(n))?.[1]||'';
- const categoryNotes={
-  zh:{daily:'有冷冻库存。请根据 Daily Defrost Sheet，当天需要解冻的数量进行解冻。',noncream:'有冷冻库存。请根据 Cake Delivery Sheet 明天所需要的数量进行解冻/冷冻。',cream:'无冷冻库存。无需解冻/冷冻。'},
-  ja:{daily:'冷凍在庫があります。Daily Defrost Sheetに従い、当日必要な数量を解凍してください。',noncream:'冷凍在庫があります。Cake Delivery Sheetの翌日必要数に従って解凍／冷凍してください。',cream:'冷凍在庫はありません。解凍／冷凍は不要です。'},
-  en:{daily:'Frozen stock is available. Defrost the quantity required for today according to the Daily Defrost Sheet.',noncream:'Frozen stock is available. Defrost or freeze according to tomorrow’s required quantities on the Cake Delivery Sheet.',cream:'No frozen stock. No defrosting or freezing is required.'}
+ const requiredFieldsForCake=n=>['upper','exp','lower','closeFresh',...(['daily','noncream'].includes(keyForCake(n))?['frozen']:[])];
+ const cakeIsComplete=n=>requiredFieldsForCake(n).every(k=>String(data[n]?.[k]??'').trim()!=='');
+ const updateCakeCountStats=()=>{
+  const done=cakes.filter(([name])=>cakeIsComplete(name)).length;
+  $('completed').textContent=done;
+  $('pending').textContent=cakes.length-done;
  };
- $('cards').innerHTML=categoryGroups.map(([group,key,names])=>`<details class="cake-group" open><summary class="category-toggle"><span class="category-title"><span class="category-name">${group}</span><span class="category-meta"><span class="category-count"><strong>${names.length}</strong> cakes</span><span class="category-separator">•</span><span class="category-items"><strong>${names.length * (['daily','noncream'].includes(key)?2:1)}</strong> checklist items</span></span></span>${categoryNotes[language][key]?`<small class="category-description">${categoryNotes[language][key].replace(/([.!。])\\s*/,"$1<br>")}</small>`:''}</summary><div class="category-cakes">${cakes.filter(([name])=>names.includes(name)).map(([n,emoji])=>{
+ const categoryNotes={
+  zh:{daily:'有冷冻库存。<br>请根据 Daily Defrost Sheet，当天需要解冻的数量进行解冻。',noncream:'有冷冻库存。<br>请根据 Cake Delivery Sheet 明天所需要的数量进行解冻/冷冻。',cream:'无冷冻库存。<br>无需解冻/冷冻。'},
+  ja:{daily:'冷凍在庫があります。<br>Daily Defrost Sheetに従い、当日必要な数量を解凍してください。',noncream:'冷凍在庫があります。<br>Cake Delivery Sheetの翌日必要数に従って解凍／冷凍してください。',cream:'冷凍在庫はありません。<br>解凍／冷凍は不要です。'},
+  en:{daily:'Frozen stock is available.<br>Defrost the quantity required for today according to the Daily Defrost Sheet.',noncream:'Frozen stock is available.<br>Defrost or freeze according to tomorrow’s required quantities on the Cake Delivery Sheet.',cream:'No frozen stock.<br>No defrosting or freezing is required.'}
+ };
+
+ $('cards').innerHTML=categoryGroups.map(([group,key,names])=>`<details class="cake-group" open><summary class="category-toggle"><span class="category-title"><span class="category-name">${group}</span><span class="category-meta"><span class="category-count"><strong>${names.length}</strong> cakes</span><span class="category-separator">•</span><span class="category-items"><strong>${names.length * (['daily','noncream'].includes(key)?2:1)}</strong> checklist items</span></span></span>${categoryNotes[language][key]?`<small class="category-description">${categoryNotes[language][key]}</small>`:''}</summary><div class="category-cakes">${cakes.filter(([name])=>names.includes(name)).map(([n,emoji])=>{
   const x=data[n],r=recommendation(n),fresh=currentFresh(n),frozen=currentFrozen(n);
-  const fullyChecked=['upper','lower','closeFresh','exp','frozen'].every(k=>String(x[k]??'').trim()!=='');
+  const fullyChecked=cakeIsComplete(n);
   if(fullyChecked)completed++;else pending++;
   const actionType=x.done?x.actionType:r.type,actionQty=x.done?x.actionQty:r.qty;
   const need=r.waiting?`<span class="none">${tr('waiting')}</span>`:r.qty?`<div class="action ${actionType==='Freeze'?'freeze':'defrost'}"><span class="action-copy">${actionType==='Defrost'?'':'❄️'} ${actionType} <strong>${actionQty}</strong> <small>pc</small></span><input type="checkbox" aria-label="${esc(n)} ${tr('check')}" data-done="${esc(n)}" ${x.done?'checked':''}></div>`:`<span class="none">${tr('none')}</span>`;
@@ -272,9 +291,7 @@ function render(){
  const totalItems=categoryGroups.reduce((sum,g)=>sum+g[2].length*((g[1]==='daily'||g[1]==='noncream')?2:1),0);
  const totalText={zh:`需要检查并填写共 ${totalItems} 项。请检查所填写的数量是否正确！`,ja:`確認・入力が必要な項目は合計 ${totalItems} 項目です。入力した数量が正しいか確認してください！`,en:`Total items to check and enter: ${totalItems}. Please check that all quantities entered are correct!`};
  $('checklistSummary').innerHTML=`<span class="summary-label">${language==='ja'?'確認・入力が必要な項目':language==='en'?'Checklist items to check':'需要填写的项目数量为'}</span><span class="summary-number">${totalItems}</span><span class="summary-warning">${language==='ja'?'入力した数量が正しいか確認してください！':language==='en'?'Please check that all quantities entered are correct!':'请检查是否正确！'}</span>`;
- const checklistTotal=categoryGroups.reduce((sum,g)=>sum+g[2].length*((g[1]==='daily'||g[1]==='noncream')?2:1),0);
- const checklistChecked=cakes.reduce((sum,[name])=>sum+Object.values(data[name]?.checkItems||{}).filter(Boolean).length,0);
- $('pending').textContent=checklistTotal-checklistChecked;$('completed').textContent=checklistChecked;
+ updateCakeCountStats();
  $('pendingLabel').textContent=tr('pending');$('completedLabel').textContent=tr('completed');
 }
 function loadDate(){allData=readStore();data=allData[$('date').value]?JSON.parse(JSON.stringify(allData[$('date').value])):freshRecord();const empty=freshRecord();cakes.forEach(([n])=>{if(!data[n])data[n]=empty[n]});
@@ -284,8 +301,8 @@ function loadDate(){allData=readStore();data=allData[$('date').value]?JSON.parse
 function updateField(n,k,v){data[n][k]=v;if(k==='upper'||k==='lower'){data[n].done=false;data[n].actionType='';data[n].actionQty=0}if(k==='frozen'&&v!==''&&data[n].done){/* entered value is the new current count */}persist();renderKeepFocus(n,k)}
 function renderKeepFocus(n,k){const active=document.activeElement;const pos=active&&active.selectionStart;render();const next=document.querySelector(`[data-cake="${CSS.escape(n)}"][data-field="${k}"]`);if(next){next.focus({preventScroll:true});if(pos!==null&&pos!==undefined)try{next.setSelectionRange(pos,pos)}catch(e){}}}
 function toggleDone(n,checked){const x=data[n],r=recommendation(n);if(!r.qty||!r.type){notify(tr('fillFirst'));render();return}if(checked){x.done=true;x.actionType=r.type;x.actionQty=r.qty }else{x.done=false;x.actionType='';x.actionQty=0;x.actualQty=''}persist();render()}
-$('cards').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-mini-check]')){const n=el.dataset.miniCheck,item=el.dataset.item,slot=el.dataset.slot;data[n].checkItems=data[n].checkItems||{};data[n].checkItems[item+'_'+slot]=el.checked;persist();const total=19,checked=cakes.reduce((sum,[name])=>sum+Object.values(data[name]?.checkItems||{}).filter(Boolean).length,0);$('pending').textContent=total-checked;$('completed').textContent=checked;}});
-$('cards').addEventListener('input',e=>{const el=e.target;if(!el.matches('[data-cake][data-field]'))return;const n=el.dataset.cake,k=el.dataset.field;data[n][k]=el.value;const card=el.closest('.cake');if(k==='upper'||k==='lower'||k==='closeFresh'||k==='actualQty'){const fresh=currentFresh(n);const live=card.querySelector('.live.fresh');if(live){live.textContent=fresh===null?0:fresh;const targetValue=recommendation(n).target;live.classList.remove('fresh-below','fresh-match','fresh-over');live.classList.add(fresh===null||targetValue===undefined?'fresh-below':fresh>targetValue+5?'fresh-over':fresh>=targetValue?'fresh-match':'fresh-below');}}const complete=['upper','lower','closeFresh','exp','frozen'].every(key=>String(data[n][key]??'').trim()!=='');const values=cakes.map(([name])=>['upper','lower','closeFresh','exp','frozen'].every(key=>String(data[name][key]??'').trim()!==''));$('completed').textContent=values.filter(Boolean).length;$('pending').textContent=values.length-values.filter(Boolean).length;});
+$('cards').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-mini-check]'))return;});
+$('cards').addEventListener('input',e=>{const el=e.target;if(!el.matches('[data-cake][data-field]'))return;const n=el.dataset.cake,k=el.dataset.field;data[n][k]=el.value;const card=el.closest('.cake');if(k==='upper'||k==='lower'||k==='closeFresh'||k==='actualQty'){const fresh=currentFresh(n);const live=card.querySelector('.live.fresh');if(live){live.textContent=fresh===null?0:fresh;const targetValue=recommendation(n).target;live.classList.remove('fresh-below','fresh-match','fresh-over');live.classList.add(fresh===null||targetValue===undefined?'fresh-below':fresh>targetValue+5?'fresh-over':fresh>=targetValue?'fresh-match':'fresh-below');}}updateCakeCountStats();});
 $('cards').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-cake][data-field]')){data[el.dataset.cake][el.dataset.field]=el.value;persist();render()}if(el.matches('[data-done]'))toggleDone(el.dataset.done,el.checked)});
 $('language').addEventListener('change',e=>{language=e.target.value;try{localStorage.setItem('cakecount_language',language)}catch(err){}applyLanguage()});
  $('noticeToggle').addEventListener('click',()=>{const notice=$('notice');const collapsed=notice.classList.toggle('collapsed');$('noticeToggle').textContent=collapsed?'⌄':'⌃';$('noticeToggle').setAttribute('aria-expanded',String(!collapsed));});
@@ -1902,5 +1919,22 @@ header.review-fixed-header{
 /* V89: match the whitespace above the Review back arrow with the gap below the table. */
 #savedChecklistPage > #checklistSummary{
   margin-top:22px!important;
+}
+</style>
+
+<style>
+/* V90: highlight Current Fresh as one pale-yellow panel and count completed cakes, not mini checklist ticks. */
+.cake .current-summary{
+  background:#fff4cf!important;
+}
+.cake .current-summary label{
+  color:#806b36!important;
+}
+.cake .current-summary .current-line{
+  background:transparent!important;
+}
+.cake .cake-check-items .mini-check,
+.cake .cake-check-items .mini-check i{
+  display:none!important;
 }
 </style>
