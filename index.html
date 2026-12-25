@@ -109,7 +109,7 @@ main>*{min-width:0;max-width:100%}
 </head>
 <body>
 <main>
-<header><div class="brand">Cake<span>Count</span></div><div class="header-tools"><select id="language"><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select><label class="datebox" aria-label="选择盘点日期"><span aria-hidden="true">📅</span><span id="dateLabel" hidden>盘点日期</span><input id="date" type="date" aria-label="选择盘点日期"></label></div></header>
+<header><div class="brand">Let&#39;sCakeCount!</div><div class="header-tools"><select id="language"><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select><label class="datebox" aria-label="选择盘点日期"><span aria-hidden="true">📅</span><span id="dateLabel" hidden>盘点日期</span><input id="date" type="date" aria-label="选择盘点日期"></label></div></header>
 <section class="notice" id="notice">
 <button type="button" class="notice-toggle" id="noticeToggle" aria-expanded="true" aria-label="收起或展开提示">⌃</button>
 <h1 class="date-announcement"><span class="announcement-icon" aria-hidden="true">🎺</span><span class="announcement-window"><span class="announcement-track"><span class="announcement-copy"><span id="todayLine">今天是……</span> <strong id="tomorrowLine" class="delivery-status">明天是……</strong></span><span class="announcement-copy" id="announcementClone" aria-hidden="true">今天是…… 明天是……</span></span></span></h1>
@@ -120,18 +120,36 @@ main>*{min-width:0;max-width:100%}
 </div>
 </section>
 <section class="cards" id="cards"></section><div id="checklistSummary" class="checklist-summary"></div>
-<div class="bottom"><button id="reset" type="button">重置当天</button><button id="save" type="button">保存盘点</button></div>
+<div class="bottom"><button id="reset" type="button"><span class="reset-icon" aria-hidden="true">↻</span><span id="resetLabel">重置</span></button><button id="save" type="button">Review Today&#39;s Cake Count</button></div>
 </main>
 <section class="stats floating-stats" aria-label="盘点进度">
-<div class="stat"><small id="pendingLabel">待 check</small><strong id="pending">0</strong></div>
-<div class="stat"><small id="completedLabel">已 check</small><strong id="completed">0</strong></div>
+<div class="stat"><small id="pendingLabel">待数</small><strong id="pending">0</strong></div>
+<div class="stat"><small id="completedLabel">已数</small><strong id="completed">0</strong></div>
 </section>
 <div class="toast" id="toast" role="status"></div>
+
+<div id="savedChecklistPage" class="saved-checklist-page" hidden>
+ <div class="review-sticky-stack">
+ <header class="review-fixed-header"><div class="brand">Let&#39;sCakeCount!</div><div class="header-tools"><select id="reviewLanguage" aria-label="Language"><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select></div></header>
+ <div class="saved-checklist-top">
+  <div class="saved-checklist-heading"><strong id="savedTitle">Review Cake Count</strong><small id="savedDate"></small></div>
+ </div>
+ <div class="saved-instruction-row"><small id="savedInstruction">请在填写完毕 check list 后打勾。</small></div>
+ </div>
+ <div class="saved-checklist-content">
+  <table class="saved-checklist-table">
+   <thead><tr><th id="savedItemHead"><span class="saved-no-heading">No.</span></th><th id="savedQtyHead">Checklist Items</th><th id="savedValueHead">Quantity</th><th></th></tr></thead>
+   <tbody id="savedChecklistRows"></tbody>
+  </table>
+ </div>
+ <div class="saved-back-row"><button type="button" id="savedChecklistBack" class="saved-back saved-back-bottom" aria-label="Back"><span aria-hidden="true">←</span></button></div>
+ <div class="saved-checklist-footer"><div><small id="savedPendingLabel">未 check</small><strong id="savedPendingCount">19</strong></div><div><small id="savedCompletedLabel">已 check</small><strong id="savedCompletedCount">0</strong></div></div>
+</div>
 <script>
 'use strict';
 const cakes=[
- ['Daifuku','🍡'],['Sakuramochi','🌸'],['Brownie','🍫'],['Crepe','🥞'],['Basque','🍰'],
- ['Montblanc','🌰'],['Sesame','⚫'],['Shortcake','🍓'],['Fruit Sando','🍓'],['Wakaayu','🍊'],['Matcha Bûche de Noël','🍵']
+ ['Daifuku','🍡'],['Sakuramochi','🌸'],['Brownie','💚'],['Crepe','💚'],['Basque','💚'],
+ ['Montblanc','🌰'],['Sesame','🖤'],['Shortcake','🍰'],['Fruit Sando','🍓'],['Wakaayu','🐟'],['Matcha Bûche de Noël','🍵']
 ];
 const cakeSheet={
  Brownie:[6,6,6,5,12,15,12],Crepe:[15,15,10,10,20,35,30],Basque:[10,10,10,10,15,20,20],
@@ -148,15 +166,15 @@ const $=id=>document.getElementById(id);
 let allData={},data={};
 
 const translations = {
-zh:{date:'盘点日期',pending:'待 check',completed:'已 check',today:(m,d,w)=>`今天是${m}月${d}日，${w}。`,tomorrow:(w,y)=>`明天是${w}，${y?'是配送日！':'不是配送日！'}`,deliveryRule:'配送日规则：蛋糕最初数量少于等于 5，需要解冻一盒。',normalRule:'非配送日规则：按照 Cake Sheet 上明日所需的数量解冻。',
-defrostTip:'❄️ 解冻蛋糕时，请将蛋糕放在盘子上，并记得在盘子上贴上今天的日期贴纸！',
-freezeTip:'🧊 冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！',opening:'19:00 清点',closingGroup:'闭店前清点',upper:'上冰箱',lower:'下冰箱',needed:'Needed',waiting:'填写最初数量后显示',none:'无需操作',closing:'上冰箱',exp:'EXP',frozen:'Frozen',fresh:'当前新鲜蛋糕数量',target:'目标数量',actualDefrost:'实际解冻量',actualFreeze:'实际冷冻量',fill:'填写数量',reset:'重置当天',save:'保存盘点',saved:'盘点已保存',resetDone:'当天已重置',fillFirst:'请先填写最初数量',saveError:'保存失败：浏览器存储空间可能不足',check:'标记已完成'},
-ja:{date:'棚卸日',pending:'未チェックのケーキ',completed:'チェック済みのケーキ',today:(m,d,w)=>`今日は${m}月${d}日、${w}です。`,tomorrow:(w,y)=>`明日は${w}、${y?'納品日です！':'納品日ではありません！'}`,deliveryRule:'納品日ルール：最初の数量が5個以下の場合、1箱解凍します。',normalRule:'通常日ルール：Cake Sheetの翌日必要数に合わせて解凍します。',
-defrostTip:'❄️ ケーキを解凍するときはお皿に置き、お皿に今日の日付シールを貼ってください！',
-freezeTip:'🧊 ケーキを冷凍するときは保存容器に入れ、日付シールと消費期限を記入してください！',opening:'19:00に棚卸',closingGroup:'閉店前に棚卸',upper:'上段冷蔵庫',lower:'下段冷蔵庫',needed:'必要作業',waiting:'最初の数量を入力すると表示',none:'作業なし',closing:'上段冷蔵庫',exp:'EXP',frozen:'Frozen',fresh:'現在のフレッシュケーキ数',target:'目標数量',actualDefrost:'実際の解凍数',actualFreeze:'実際の冷凍数',fill:'数量を入力',reset:'当日分をリセット',save:'棚卸を保存',saved:'棚卸を保存しました',resetDone:'当日分をリセットしました',fillFirst:'最初の数量を入力してください',saveError:'保存できませんでした',check:'完了としてマーク'},
-en:{date:'Stock date',pending:'Cakes to check',completed:'Cakes checked',today:(m,d,w)=>`Today is ${w}, ${m}/${d}.`,tomorrow:(w,y)=>`Tomorrow is ${w} — ${y?'Delivery day!':'Not a delivery day!'}`,deliveryRule:'Delivery-day rule: if the opening quantity is 5 or less, defrost one box.',normalRule:'Non-delivery-day rule: defrost to meet tomorrow’s Cake Sheet target.',
-defrostTip:'❄️ When defrosting, place the cake on a plate and remember to attach today’s date label to the plate!',
-freezeTip:'🧊 When freezing, place the cake in a food container and attach a date label showing its expiry date!',upper:'Upper fridge',lower:'Lower fridge',needed:'Needed',waiting:'Enter opening quantity to see',none:'No action needed',closing:'Upper fridge',exp:'EXP',frozen:'Frozen',fresh:'Fresh · Current',target:'Target',actualDefrost:'Actual defrost qty',actualFreeze:'Actual freeze qty',fill:'Enter qty',reset:'Reset today',save:'Save count',saved:'Count saved',resetDone:'Today has been reset',fillFirst:'Please enter the opening quantity first',saveError:'Could not save data',check:'Mark as completed'}
+zh:{date:'盘点日期',pending:'待数',completed:'已数',today:(m,d,w)=>`今天是${m}月${d}日，${w}。`,tomorrow:(w,y)=>`明天是${w}，${y?'是配送日！':'不是配送日！'}`,deliveryRule:'配送日规则：蛋糕最初数量少于等于 5，需要解冻一盒。',normalRule:'非配送日规则：按照 Cake Sheet 上明日所需的数量解冻。',
+defrostTip:'🧡 解冻蛋糕时，请将蛋糕放在盘子上，并记得在盘子上贴上今天的日期贴纸！',
+freezeTip:'🧊 冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！',opening:'19:00 清点',closingGroup:'闭店前清点',upper:'上冰箱',lower:'下冰箱',needed:'Needed',waiting:'填写最初数量后显示',none:'无需操作',closing:'上冰箱',exp:'EXP',frozen:'Frozen',fresh:'当前新鲜蛋糕数量',target:'目标数量',actualDefrost:'实际解冻',actualFreeze:'实际冷冻量',fill:'填写数量',reset:'重置',save:'今日蛋糕盘点检查',saved:'盘点已保存',resetDone:'当天已重置',fillFirst:'请先填写最初数量',saveError:'保存失败：浏览器存储空间可能不足',check:'标记已完成'},
+ja:{date:'棚卸日',pending:'未カウント',completed:'カウント済み',today:(m,d,w)=>`今日は${m}月${d}日、${w}です。`,tomorrow:(w,y)=>`明日は${w}、${y?'納品日です！':'納品日ではありません！'}`,deliveryRule:'納品日ルール：最初の数量が5個以下の場合、1箱解凍します。',normalRule:'通常日ルール：Cake Sheetの翌日に必要な数量に合わせて解凍します。',
+defrostTip:'🧡 ケーキを解凍するときはお皿に置き、お皿に今日の日付シールを貼ってください！',
+freezeTip:'🧊 ケーキを冷凍するときは保存容器に入れ、日付シールと消費期限を記入してください！',opening:'19:00に棚卸',closingGroup:'閉店前に棚卸',upper:'上段冷蔵庫',lower:'下段冷蔵庫',needed:'必要作業',waiting:'最初の数量を入力すると表示',none:'作業なし',closing:'上段冷蔵庫',exp:'EXP',frozen:'Frozen',fresh:'現在のフレッシュケーキ数',target:'目標数量',actualDefrost:'実際の解凍',actualFreeze:'実際の冷凍数',fill:'数量を入力',reset:'リセット',save:'本日のケーキ数を確認',saved:'棚卸を保存しました',resetDone:'当日分をリセットしました',fillFirst:'最初の数量を入力してください',saveError:'保存できませんでした',check:'完了としてマーク'},
+en:{date:'Stock date',pending:'To count',completed:'Counted',today:(m,d,w)=>`Today is ${w}, ${m}/${d}.`,tomorrow:(w,y)=>`Tomorrow is ${w} — ${y?'Delivery day!':'Not a delivery day!'}`,deliveryRule:'Delivery-day rule: if the opening quantity is 5 or less, defrost one box.',normalRule:'Non-delivery-day rule: defrost according to tomorrow’s required quantity on the Cake Sheet.',
+defrostTip:'🧡 When defrosting, place the cake on a plate and remember to attach today’s date label to the plate!',
+freezeTip:'🧊 When freezing, place the cake in a food container and attach a date label showing its expiry date!',upper:'Upper fridge',lower:'Lower fridge',needed:'Needed',waiting:'Enter opening quantity to see',none:'No action needed',closing:'Upper fridge',exp:'EXP',frozen:'Frozen',fresh:'Fresh · Current',target:'Target',actualDefrost:'Actual defrost',actualFreeze:'Actual freeze qty',fill:'Enter qty',reset:'Reset',save:'Review Today\'s Cake Count',saved:'Count saved',resetDone:'Today has been reset',fillFirst:'Please enter the opening quantity first',saveError:'Could not save data',check:'Mark as completed'}
 };
 let language='zh';
 function tr(k){return translations[language][k]??translations.zh[k]??k}
@@ -165,7 +183,7 @@ function applyLanguage(){
  document.documentElement.lang=language==='zh'?'zh-CN':language==='ja'?'ja':'en';
  $('language').value=language;$('dateLabel').textContent=tr('date');
  $('pendingLabel').textContent=tr('pending');$('completedLabel').textContent=tr('completed');
- $('reset').textContent=tr('reset');$('save').textContent=tr('save');
+ $('resetLabel').textContent=tr('reset');$('save').textContent=tr('save');
  document.title=language==='zh'?'CakeCount · 每日蛋糕盘点':language==='ja'?'CakeCount · 毎日のケーキ棚卸':'CakeCount · Daily Cake Count';
  render();
 }
@@ -201,20 +219,22 @@ function numInput(n,k,label,placeholder=''){const v=data[n][k]??'';return `<div 
 function miniCheckItem(n,item,x,index=0){
  const key=item.toLowerCase();
  const checks=x.checkItems||{};
- return `<span class="mini-check-item"><span>${index===0?"①":"②"} ${item} ${esc(n)}</span><label class="mini-check"><input type="checkbox" aria-label="${item} ${esc(n)} completed" data-mini-check="${esc(n)}" data-item="${key}" data-slot="0" ${checks[key+'_0']?'checked':''}><i></i></label></span>`;
+ return `<span class="mini-check-item"><span><span class="mini-check-number">${index===0?"①":"②"}</span> ${item} ${esc(n)}</span><label class="mini-check"><input type="checkbox" aria-label="${item} ${esc(n)} completed" data-mini-check="${esc(n)}" data-item="${key}" data-slot="0" ${checks[key+'_0']?'checked':''}><i></i></label></span>`;
 }
 function setTip(textId,iconId,value){
  const match=String(value).match(/^(\S+)\s*/);
- if(match){$(iconId).textContent=match[1];$(textId).textContent=String(value).slice(match[0].length)}
- else{$(iconId).textContent='';$(textId).textContent=value}
+ const text=match?String(value).slice(match[0].length):String(value);
+ if(match){$(iconId).textContent=match[1]}else{$(iconId).textContent=''}
+ const colored=text.replace(/(解冻|冷冻|解凍|冷凍|Defrost|Freeze)/gi,'<span class="$1">\$1</span>');
+ $(textId).innerHTML=colored.replace(/class="解冻"/g,'class="tip-defrost"').replace(/class="解凍"/g,'class="tip-defrost"').replace(/class="Defrost"/gi,'class="tip-defrost"').replace(/class="冷冻"/g,'class="tip-freeze"').replace(/class="冷凍"/g,'class="tip-freeze"').replace(/class="Freeze"/gi,'class="tip-freeze"');
 }
 function render(){
  const d=$('date').value,t=nextDate(d),di=dayIndex(t),delivery=deliveryDays.includes(di);
  const td=parseDate(d),tt=parseDate(t);
  $('todayLine').textContent=tr('today')(td.getMonth()+1,td.getDate(),weekday(dayIndex(d)));
- const tomorrowText=tr('tomorrow')(weekday(di),delivery);$('tomorrowLine').innerHTML=tomorrowText.replace(/(不是配送日|是配送日|納品日ではありません|納品日です|Not a delivery day!|Delivery day!)/,'<span class="delivery-emphasis">$1</span>');$('announcementClone').textContent=$('todayLine').textContent+' '+$('tomorrowLine').textContent;
+ const tomorrowText=tr('tomorrow')(weekday(di),delivery);$('tomorrowLine').innerHTML=tomorrowText.replace(/(不是配送日|是配送日|納品日ではありません|納品日です|Not a delivery day!|Delivery day!)/,`<span class="${delivery?'delivery-emphasis':'not-delivery-emphasis'}">$1</span>`);$('announcementClone').textContent=$('todayLine').textContent+' '+$('tomorrowLine').textContent;
  $('ruleLine').textContent=delivery?tr('deliveryRule'):tr('normalRule');$('ruleLine').classList.toggle('non-delivery-rule',!delivery);$('ruleLine').classList.toggle('delivery-rule',delivery);
- setTip('defrostTip','defrostIcon',tr('defrostTip'));setTip('freezeTip','freezeIcon',tr('freezeTip'));$('defrostTipClone').textContent=$('defrostTip').textContent;$('freezeTipClone').textContent=$('freezeTip').textContent;
+ setTip('defrostTip','defrostIcon',tr('defrostTip'));setTip('freezeTip','freezeIcon',tr('freezeTip'));$('defrostTipClone').innerHTML=$('defrostTip').innerHTML;$('freezeTipClone').innerHTML=$('freezeTip').innerHTML;
  let pending=0,completed=0;
  const categoryGroups=[
   ['Daily Defrost','daily',['Daifuku','Sakuramochi']],
@@ -228,23 +248,24 @@ function render(){
   ja:{daily:'冷凍在庫があります。Daily Defrost Sheetに従い、当日必要な数量を解凍してください。',noncream:'冷凍在庫があります。Cake Delivery Sheetの翌日必要数に従って解凍／冷凍してください。',cream:'冷凍在庫はありません。解凍／冷凍は不要です。'},
   en:{daily:'Frozen stock is available. Defrost the quantity required for today according to the Daily Defrost Sheet.',noncream:'Frozen stock is available. Defrost or freeze according to tomorrow’s required quantities on the Cake Delivery Sheet.',cream:'No frozen stock. No defrosting or freezing is required.'}
  };
- $('cards').innerHTML=categoryGroups.map(([group,key,names])=>`<details class="cake-group" open><summary class="category-toggle"><span class="category-title"><span class="category-name">${group}</span><span class="category-meta"><span class="category-count"><strong>${names.length}</strong> cakes</span><span class="category-items"><strong>${names.length * (['daily','noncream'].includes(key)?2:1)}</strong> checklist items</span></span></span>${categoryNotes[language][key]?`<small class="category-description">${categoryNotes[language][key]}</small>`:''}</summary><div class="category-cakes">${cakes.filter(([name])=>names.includes(name)).map(([n,emoji])=>{
+ $('cards').innerHTML=categoryGroups.map(([group,key,names])=>`<details class="cake-group" open><summary class="category-toggle"><span class="category-title"><span class="category-name">${group}</span><span class="category-meta"><span class="category-count"><strong>${names.length}</strong> cakes</span><span class="category-separator">•</span><span class="category-items"><strong>${names.length * (['daily','noncream'].includes(key)?2:1)}</strong> checklist items</span></span></span>${categoryNotes[language][key]?`<small class="category-description">${categoryNotes[language][key].replace("有冷冻库存。","有冷冻库存。<br>")}</small>`:''}</summary><div class="category-cakes">${cakes.filter(([name])=>names.includes(name)).map(([n,emoji])=>{
   const x=data[n],r=recommendation(n),fresh=currentFresh(n),frozen=currentFrozen(n);
   const fullyChecked=['upper','lower','closeFresh','exp','frozen'].every(k=>String(x[k]??'').trim()!=='');
   if(fullyChecked)completed++;else pending++;
   const actionType=x.done?x.actionType:r.type,actionQty=x.done?x.actionQty:r.qty;
-  const need=r.waiting?`<span class="none">${tr('waiting')}</span>`:r.qty?`<div class="action ${actionType==='Freeze'?'freeze':'defrost'}"><span class="action-copy">${actionType==='Defrost'?'':'❄️'} ${actionType} <strong>${actionQty}</strong> <small>pc</small></span><input type="checkbox" aria-label="${esc(n)} ${tr('check')}" data-done="${esc(n)}" ${x.done?'checked':''}></div>${x.done&&n!=='Daifuku'&&n!=='Sakuramochi'?`<label class="actual-entry">${actionType==='Defrost'?tr('actualDefrost'):tr('actualFreeze')} <input class="qty actual-qty" type="number" min="0" step="1" inputmode="numeric" placeholder="${tr('fill')}" value="${esc(x.actualQty??'')}" data-cake="${esc(n)}" data-field="actualQty"></label>`:''}`:`<span class="none">${tr('none')}</span>`;
+  const need=r.waiting?`<span class="none">${tr('waiting')}</span>`:r.qty?`<div class="action ${actionType==='Freeze'?'freeze':'defrost'}"><span class="action-copy">${actionType==='Defrost'?'':'❄️'} ${actionType} <strong>${actionQty}</strong> <small>pc</small></span><input type="checkbox" aria-label="${esc(n)} ${tr('check')}" data-done="${esc(n)}" ${x.done?'checked':''}></div>`:`<span class="none">${tr('none')}</span>`;
+  const actualEntry=x.done&&r.qty&&n!=='Daifuku'&&n!=='Sakuramochi'?`<div class="actual-entry-row"><label class="actual-entry">${actionType==='Defrost'?tr('actualDefrost'):tr('actualFreeze')} <input class="qty actual-qty" type="number" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(x.actualQty??'')}" data-cake="${esc(n)}" data-field="actualQty"></label></div>`:'';
   const target=cakeSheet[n]?.[di];
   return `<article class="cake"><div class="cakehead"><div class="emoji">${emoji}</div><div class="cake-name-wrap"><div class="cakename">${esc(n)}</div></div><div class="cake-check-items"><span class="check-items-title">Check list items</span><div class="check-items-list">${(['daily','noncream'].includes(keyForCake(n)))?['Fresh','FR'].map((item,i)=>miniCheckItem(n,item,x,i)).join(''):miniCheckItem(n,'Fresh',x,0)}</div></div></div>
    <div class="fields">
     <div class="group-heading">${tr('opening')}</div>
     <div class="field opening-field upper-fridge-field"><label>${tr("upper")}</label><div class="sub-fields"><div class="sub-field fresh-sub-field"><small>Fresh</small><input class="qty" type="number" min="0" step="1" inputmode="numeric" value="${esc(x.upper)}" data-cake="${esc(n)}" data-field="upper"></div><div class="sub-field exp-sub-field"><small>EXP</small><input class="qty" type="number" min="0" step="1" inputmode="numeric" value="${esc(x.exp)}" data-cake="${esc(n)}" data-field="exp"></div></div></div>
     <div class="field opening-field lower-fridge-field"><label>${tr("lower")}</label><div class="sub-fields"><div class="sub-field fresh-sub-field"><small>Fresh</small><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(x.lower)}" data-cake="${esc(n)}" data-field="lower"></div></div></div>
-    ${(['cream','seasonal'].includes(keyForCake(n)))?'':`<div class="needed"><span class="needed-title">${tr('needed')}</span>${need}</div>`}
+    ${(['cream','seasonal'].includes(keyForCake(n)))?'':`<div class="needed"><span class="needed-title">${tr('needed')}</span>${need}</div>${actualEntry}`}
     <div class="group-heading">${tr('closingGroup')}</div>
     <div class="field closing-field ${(['cream','seasonal'].includes(keyForCake(n)))?'full-row-field':''}"><label>${tr("closing")}</label><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(x.closeFresh)}" data-cake="${esc(n)}" data-field="closeFresh"></div>
     ${(['cream','seasonal'].includes(keyForCake(n)))?'':`<div class="field frozen-field"><label>${tr('frozen')}</label><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(frozen)}" data-cake="${esc(n)}" data-field="frozen"></div>`}
-    <div class="field current-summary"><label>${tr("fresh")}</label><div class="current-line"><div class="live fresh ${fresh===null||target===undefined?'fresh-below':fresh>target+5?'fresh-over':fresh>=target?'fresh-match':'fresh-below'}">${fresh===null?'—':fresh}</div>${!['Daifuku','Sakuramochi'].includes(n)&&target!==undefined?`<span class="target-small"><span>${tr("target")}</span><strong class="target-number">${target}</strong></span>`:''}</div></div>
+    <div class="field current-summary"><label>${tr("fresh")}</label><div class="current-line"><div class="live fresh ${fresh===null||target===undefined?'fresh-below':fresh>target+5?'fresh-over':fresh>=target?'fresh-match':'fresh-below'}">${fresh===null?0:fresh}</div>${!['Daifuku','Sakuramochi'].includes(n)&&target!==undefined?`<span class="target-small"><span>${tr("target")}</span><strong class="target-number">${target}</strong></span>`:''}</div></div>
    </div></article>`;
  }).join('')}</div></details>`).join('');
  const totalItems=categoryGroups.reduce((sum,g)=>sum+g[2].length*((g[1]==='daily'||g[1]==='noncream')?2:1),0);
@@ -253,7 +274,7 @@ function render(){
  const checklistTotal=categoryGroups.reduce((sum,g)=>sum+g[2].length*((g[1]==='daily'||g[1]==='noncream')?2:1),0);
  const checklistChecked=cakes.reduce((sum,[name])=>sum+Object.values(data[name]?.checkItems||{}).filter(Boolean).length,0);
  $('pending').textContent=checklistTotal-checklistChecked;$('completed').textContent=checklistChecked;
- $('pendingLabel').textContent=`待 check`;$('completedLabel').textContent=`已 check`;
+ $('pendingLabel').textContent=tr('pending');$('completedLabel').textContent=tr('completed');
 }
 function loadDate(){allData=readStore();data=allData[$('date').value]?JSON.parse(JSON.stringify(allData[$('date').value])):freshRecord();const empty=freshRecord();cakes.forEach(([n])=>{if(!data[n])data[n]=empty[n]});
  const aliases={'Wakaayu':'Wakayama','Matcha Bûche de Noël':'Matcha Bri'};
@@ -263,16 +284,1560 @@ function updateField(n,k,v){data[n][k]=v;if(k==='upper'||k==='lower'){data[n].do
 function renderKeepFocus(n,k){const active=document.activeElement;const pos=active&&active.selectionStart;render();const next=document.querySelector(`[data-cake="${CSS.escape(n)}"][data-field="${k}"]`);if(next){next.focus({preventScroll:true});if(pos!==null&&pos!==undefined)try{next.setSelectionRange(pos,pos)}catch(e){}}}
 function toggleDone(n,checked){const x=data[n],r=recommendation(n);if(!r.qty||!r.type){notify(tr('fillFirst'));render();return}if(checked){x.done=true;x.actionType=r.type;x.actionQty=r.qty }else{x.done=false;x.actionType='';x.actionQty=0;x.actualQty=''}persist();render()}
 $('cards').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-mini-check]')){const n=el.dataset.miniCheck,item=el.dataset.item,slot=el.dataset.slot;data[n].checkItems=data[n].checkItems||{};data[n].checkItems[item+'_'+slot]=el.checked;persist();const total=19,checked=cakes.reduce((sum,[name])=>sum+Object.values(data[name]?.checkItems||{}).filter(Boolean).length,0);$('pending').textContent=total-checked;$('completed').textContent=checked;}});
-$('cards').addEventListener('input',e=>{const el=e.target;if(!el.matches('[data-cake][data-field]'))return;const n=el.dataset.cake,k=el.dataset.field;data[n][k]=el.value;const card=el.closest('.cake');if(k==='upper'||k==='lower'||k==='closeFresh'||k==='actualQty'){const fresh=currentFresh(n);const live=card.querySelector('.live.fresh');if(live){live.textContent=fresh===null?'—':fresh;const targetValue=recommendation(n).target;live.classList.remove('fresh-below','fresh-match','fresh-over');live.classList.add(fresh===null||targetValue===undefined?'fresh-below':fresh>targetValue+5?'fresh-over':fresh>=targetValue?'fresh-match':'fresh-below');}}const complete=['upper','lower','closeFresh','exp','frozen'].every(key=>String(data[n][key]??'').trim()!=='');const values=cakes.map(([name])=>['upper','lower','closeFresh','exp','frozen'].every(key=>String(data[name][key]??'').trim()!==''));$('completed').textContent=values.filter(Boolean).length;$('pending').textContent=values.length-values.filter(Boolean).length;});
+$('cards').addEventListener('input',e=>{const el=e.target;if(!el.matches('[data-cake][data-field]'))return;const n=el.dataset.cake,k=el.dataset.field;data[n][k]=el.value;const card=el.closest('.cake');if(k==='upper'||k==='lower'||k==='closeFresh'||k==='actualQty'){const fresh=currentFresh(n);const live=card.querySelector('.live.fresh');if(live){live.textContent=fresh===null?0:fresh;const targetValue=recommendation(n).target;live.classList.remove('fresh-below','fresh-match','fresh-over');live.classList.add(fresh===null||targetValue===undefined?'fresh-below':fresh>targetValue+5?'fresh-over':fresh>=targetValue?'fresh-match':'fresh-below');}}const complete=['upper','lower','closeFresh','exp','frozen'].every(key=>String(data[n][key]??'').trim()!=='');const values=cakes.map(([name])=>['upper','lower','closeFresh','exp','frozen'].every(key=>String(data[name][key]??'').trim()!==''));$('completed').textContent=values.filter(Boolean).length;$('pending').textContent=values.length-values.filter(Boolean).length;});
 $('cards').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-cake][data-field]')){data[el.dataset.cake][el.dataset.field]=el.value;persist();render()}if(el.matches('[data-done]'))toggleDone(el.dataset.done,el.checked)});
 $('language').addEventListener('change',e=>{language=e.target.value;try{localStorage.setItem('cakecount_language',language)}catch(err){}applyLanguage()});
  $('noticeToggle').addEventListener('click',()=>{const notice=$('notice');const collapsed=notice.classList.toggle('collapsed');$('noticeToggle').textContent=collapsed?'⌄':'⌃';$('noticeToggle').setAttribute('aria-expanded',String(!collapsed));});
 $('date').value=localISO();$('date').addEventListener('change',loadDate);
 window.addEventListener('scroll',()=>{$('notice')?.classList.toggle('compact',window.scrollY>70)},{passive:true});
-$('save').addEventListener('click',()=>{if(persist())notify(tr('saved'))});
+$('save').addEventListener('click',()=>{if(persist())showSavedChecklist()});
+function savedCheckKey(){return 'cakecount_saved_checks_'+$('date').value}
+function readSavedChecks(){try{return JSON.parse(localStorage.getItem(savedCheckKey())||'{}')}catch(e){return {}}}
+function updateSavedCheckCounts(){
+ const checks=readSavedChecks(),total=19,completed=Object.values(checks).filter(Boolean).length;
+ $('savedPendingCount').textContent=total-completed;
+ $('savedCompletedCount').textContent=completed;
+}
+function showSavedChecklist(){
+ const groups=[
+  ['Daily Defrost',['Daifuku','Sakuramochi'],true],
+  ['Non-Cream',['Brownie','Crepe','Basque','Montblanc','Sesame','Wakaayu'],true],
+  ['Cream Cakes',['Shortcake','Fruit Sando'],false],
+  ['Seasonal',['Matcha Bûche de Noël'],false]
+ ];
+ // Keep Seasonal visible in Review Cake Count even if the other group list is edited later.
+ if(!groups.some(([group])=>group==='Seasonal')){
+  groups.push(['Seasonal',['Matcha Bûche de Noël'],false]);
+ }
+ const labels={
+  zh:{title:'今日蛋糕盘点检查',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'正确无误地填写完一项 check list 后，请在它后面打勾。',pending:'待填写',completed:'已填写'},
+  ja:{title:'本日のケーキ数を確認',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'チェックリストを正しく記入したら、その項目の後ろにチェックを入れてください。',pending:'未記入',completed:'記入済み'},
+  en:{title:'Review Today\'s Cake Count',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'After completing each checklist item accurately, tick the box beside it.',pending:'To fill in',completed:'Filled in'}
+ }[language]||{};
+ $('savedTitle').textContent=labels.title;$('savedInstruction').textContent=labels.instruction;
+ $('savedItemHead').textContent='No.';$('savedQtyHead').textContent=labels.item;$('savedValueHead').textContent=labels.qty;
+ $('savedPendingLabel').textContent=labels.pending;$('savedCompletedLabel').textContent=labels.completed;
+ const dateParts=$('date').value.split('-').map(Number);
+ const reviewDateObj=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
+ const weekday=reviewDateObj.toLocaleDateString(language==='zh'?'zh-CN':language==='ja'?'ja-JP':'en-GB',{weekday:'long'});
+ $('savedDate').textContent=$('date').value+' · '+weekday;$('reviewLanguage').value=language;
+ const checks=readSavedChecks();let rows='',index=0;
+ groups.forEach(([group,names,hasFR])=>{
+  rows+=`<tr class="saved-group-row"><th colspan="2">${group}</th></tr>`;
+  names.forEach(n=>{
+   index++;
+   const fresh=currentFresh(n),key=n+'_fresh';
+   rows+=`<tr class="saved-item-row"><td class="saved-left-group"><span class="saved-index"><span>${index}</span></span><span class="saved-item-name"><span class="saved-kind">${labels.fresh}</span> ${esc(n)}</span></td><td class="saved-right-group"><span class="saved-qty">${fresh===null?0:fresh}<small class="saved-unit">pc</small></span><span class="saved-check-cell"><input class="saved-round-check" type="checkbox" aria-label="Check ${labels.fresh} ${esc(n)}" data-saved-check="${esc(key)}" ${checks[key]?'checked':''}></span></td></tr>`;
+   if(hasFR){index++;const fr=currentFrozen(n),frKey=n+'_fr';
+    rows+=`<tr class="saved-item-row"><td class="saved-left-group"><span class="saved-index"><span>${index}</span></span><span class="saved-item-name"><span class="saved-kind saved-fr-kind">${labels.fr}</span> ${esc(n)}</span></td><td class="saved-right-group"><span class="saved-qty">${fr===''?0:fr}<small class="saved-unit">pc</small></span><span class="saved-check-cell"><input class="saved-round-check" type="checkbox" aria-label="Check ${labels.fr} ${esc(n)}" data-saved-check="${esc(frKey)}" ${checks[frKey]?'checked':''}></span></td></tr>`;
+   }
+  });
+ });
+ $('savedChecklistRows').innerHTML=rows;
+ $('savedChecklistPage').hidden=false;
+ document.body.classList.add('saved-page-open');
+ updateSavedCheckCounts();
+}
+$('savedChecklistRows').addEventListener('change',e=>{
+ const el=e.target;if(!el.matches('[data-saved-check]'))return;
+ const checks=readSavedChecks();checks[el.dataset.savedCheck]=el.checked;
+ try{localStorage.setItem(savedCheckKey(),JSON.stringify(checks))}catch(err){}
+ updateSavedCheckCounts();
+});
+function hideSavedChecklist(){
+ $('savedChecklistPage').hidden=true;
+ document.body.classList.remove('saved-page-open');
+}
+$('savedChecklistBack').addEventListener('click',hideSavedChecklist);
+$('reviewLanguage').addEventListener('change',e=>{$('language').value=e.target.value;language=e.target.value;applyLanguage();$('reviewLanguage').value=language;showSavedChecklist()});
 window.addEventListener('pagehide',()=>{persist()});
 $('reset').addEventListener('click',()=>{if(confirm('重置当天所有输入和操作记录？')){data=freshRecord();persist();render();notify(tr('resetDone'))}});
 try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate();applyLanguage();
 </script>
+
 </body>
 </html>
+<style>
+/* V37 color refinements */
+.tip-defrost{color:#c66b35;font-weight:800}
+.tip-freeze{color:#3888c7;font-weight:800}
+.target-number{color:#568d42}
+.live.fresh-match{color:#568d42}
+.exp-field{background:#fbe9e9}
+.exp-field .qty{background:#fff7f7;border-color:#edcccc}
+.exp-sub-field{background:#fbe9e9}
+.exp-sub-field .qty{background:#fff7f7;border-color:#edcccc}
+</style>
+
+<style>
+/* V38 layout and color refinements */
+header{
+ position:fixed!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;
+ width:min(100%,480px)!important;box-sizing:border-box!important;margin:0!important;
+}
+main{padding-top:42px!important}
+.notice{position:sticky!important;top:42px!important;z-index:30!important}
+.category-description{line-height:1.2!important;margin-top:2px!important}
+.category-items{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important}
+.category-items strong{color:#285b32!important}
+.target-number{color:#287d32!important}
+.live.fresh-match{color:#287d32!important}
+.actual-entry-row{display:flex!important;flex:0 0 100%!important;width:100%!important;justify-content:flex-start!important;padding-left:0!important;margin-top:2px!important}
+.actual-entry-row .actual-entry{display:flex!important;width:100%!important;justify-content:flex-start!important}
+</style>
+
+<style>
+/* V39 corrections */
+header{
+ width:100vw!important;max-width:none!important;left:50vw!important;
+}
+.notice{
+ width:100vw!important;max-width:none!important;box-sizing:border-box!important;
+ margin-left:calc((100% - 100vw)/2)!important;
+ margin-right:0!important;
+}
+.notice .rule.non-delivery-rule{color:#3888c7!important}
+.category-count strong{color:#285b32!important}
+.category-separator{display:inline-block!important;color:#285b32!important;font-weight:900!important;font-size:12px!important;margin:0 1px!important}
+.needed{display:flex!important;flex-wrap:wrap!important;align-items:center!important}
+.needed>.action{flex:1 1 100%!important;width:100%!important;min-width:0!important;justify-content:space-between!important}
+.needed>.actual-entry-row{flex:0 0 100%!important;width:100%!important;min-width:100%!important;display:flex!important;order:2!important;box-sizing:border-box!important}
+.needed>.action{order:1!important}
+.needed>.actual-entry-row .actual-entry{width:100%!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important}
+</style>
+
+<style>
+/* V40 Needed row alignment */
+.needed{
+ display:flex!important;
+ flex-wrap:wrap!important;
+ align-items:center!important;
+ gap:8px!important;
+}
+.needed>.needed-title{
+ flex:1 1 auto!important;
+ min-width:0!important;
+ text-align:left!important;
+}
+.needed>.action{
+ flex:0 0 auto!important;
+ width:auto!important;
+ min-width:0!important;
+ margin-left:auto!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:flex-end!important;
+ white-space:nowrap!important;
+}
+.needed>.actual-entry-row{
+ flex:0 0 100%!important;
+ width:100%!important;
+ min-width:100%!important;
+ order:2!important;
+ display:flex!important;
+ box-sizing:border-box!important;
+ margin:2px 0 0!important;
+}
+.needed>.actual-entry-row .actual-entry{
+ display:flex!important;
+ width:100%!important;
+ min-width:0!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:8px!important;
+ text-align:left!important;
+}
+.needed>.actual-entry-row .actual-qty{
+ flex:1 1 0!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ box-sizing:border-box!important;
+}
+</style>
+
+
+
+<style>
+/* V42: clean actual-quantity row, matching Needed typography */
+.actual-entry-row{
+ display:flex!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ margin:2px 0 10px!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+}
+.actual-entry-row .actual-entry{
+ display:flex!important;
+ width:100%!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:8px!important;
+ color:var(--ink)!important;
+ font-size:13px!important;
+ font-weight:800!important;
+}
+.actual-entry-row .actual-qty{
+ flex:1 1 0!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ box-sizing:border-box!important;
+ background:white!important;
+}
+.notice{
+ position:fixed!important;
+ top:42px!important;
+ left:50vw!important;
+ transform:translateX(-50%)!important;
+ z-index:40!important;
+}
+main{
+ padding-top:var(--notice-offset,190px)!important;
+}
+</style>
+<script>
+/* Keep the fixed notice clear of the page content in both expanded and collapsed states. */
+(()=>{
+ const notice=document.getElementById('notice');
+ const main=document.querySelector('main');
+ if(!notice||!main)return;
+ const update=()=>{
+  const h=notice.getBoundingClientRect().height;
+  main.style.setProperty('--notice-offset',Math.ceil(h+54)+'px');
+ };
+ update();
+ if('ResizeObserver' in window)new ResizeObserver(update).observe(notice);
+ window.addEventListener('resize',update,{passive:true});
+})();
+</script>
+
+<style>
+/* V43: checklist index color and actual-quantity row alignment */
+.mini-check-number{color:#285b32!important;font-weight:850!important}
+.actual-entry-row{
+ display:flex!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ margin:2px 0 10px!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+}
+.actual-entry-row .actual-entry{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ width:100%!important;
+ min-width:0!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:8px!important;
+ color:var(--ink)!important;
+ font-size:13px!important;
+ font-weight:800!important;
+ white-space:nowrap!important;
+}
+.actual-entry-row .actual-qty{
+ display:block!important;
+ flex:1 1 0%!important;
+ width:0!important;
+ min-width:0!important;
+ max-width:none!important;
+ box-sizing:border-box!important;
+ background:#fff!important;
+}
+</style>
+
+<style>
+/* V44: make actual quantity a full-width grid row, matching Needed title exactly */
+.fields>.actual-entry-row{
+ grid-column:1/-1!important;
+ justify-self:stretch!important;
+ align-self:stretch!important;
+ display:flex!important;
+ width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+ margin:0!important;
+ padding:10px 12px!important;
+ border:0!important;
+ border-bottom:1px solid var(--line)!important;
+ border-radius:0!important;
+ background:#fffaf3!important;
+}
+.fields>.actual-entry-row .actual-entry{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:8px!important;
+ width:100%!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:0!important;
+ color:var(--muted)!important;
+ font-family:inherit!important;
+ font-size:11px!important;
+ line-height:normal!important;
+ font-weight:750!important;
+ white-space:nowrap!important;
+}
+.fields>.actual-entry-row .actual-qty{
+ display:block!important;
+ flex:1 1 auto!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+ height:40px!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+}
+</style>
+
+<style>
+/* V45 requested visual refinements */
+.delivery-emphasis,.notice .rule.delivery-rule{color:#b52b68!important}
+.not-delivery-emphasis,.notice .rule.non-delivery-rule{color:#3888c7!important}
+.notice .rule{margin-left:27px!important}
+.checklist-summary .summary-number{color:#285b32!important}
+.mini-check i{border-radius:50%!important}
+.action input{border-radius:50%!important;accent-color:#527b58!important}
+</style>
+
+<style>
+/* V46: round the Defrost/Freeze completion controls and recolor bottom progress bar */
+.action input{
+ -webkit-appearance:none!important;
+ appearance:none!important;
+ width:21px!important;
+ height:21px!important;
+ flex:0 0 21px!important;
+ border:1.5px solid #9aa99b!important;
+ border-radius:50%!important;
+ background:#fff!important;
+ display:inline-grid!important;
+ place-content:center!important;
+ cursor:pointer!important;
+}
+.action input:checked{
+ background-color:#356b4d!important;
+ border-color:#356b4d!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;
+ background-position:center!important;
+ background-size:13px 13px!important;
+}
+.stats.floating-stats{background:#285b32!important}
+</style>
+
+<style>
+/* V47: keep the actual defrost label, make the input half-width and right-aligned */
+.fields>.actual-entry-row .actual-entry{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ width:100%!important;
+ min-width:0!important;
+ white-space:nowrap!important;
+}
+.fields>.actual-entry-row .actual-qty{
+ flex:0 0 50%!important;
+ width:50%!important;
+ min-width:0!important;
+ max-width:50%!important;
+ margin-left:auto!important;
+ box-sizing:border-box!important;
+}
+</style>
+
+<style>
+.saved-checklist-page{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;overflow:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.saved-checklist-page[hidden]{display:none!important}
+.saved-checklist-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fffdfa;border-bottom:1px solid var(--line);box-shadow:0 2px 10px #30251d12}
+.saved-back{padding:9px 12px;background:#e7f1e9;color:#285b32;border-radius:10px;white-space:nowrap}
+.saved-checklist-heading{display:flex;flex-direction:column;gap:2px}
+.saved-checklist-heading strong{font-size:18px;color:var(--green)}
+.saved-checklist-heading small{font-size:12px;color:var(--muted)}
+.saved-checklist-content{padding:14px 12px 30px;width:min(100%,760px);margin:0 auto}
+.saved-checklist-table{width:100%;border-collapse:collapse;background:var(--paper);border-radius:12px;overflow:hidden}
+.saved-checklist-table th,.saved-checklist-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.saved-checklist-table thead th{background:#e7f1e9;color:#285b32;font-weight:850}
+.saved-checklist-table .saved-group-row th{background:#f0e9df;color:var(--brown);font-size:13px;padding-top:12px;padding-bottom:8px}
+.saved-checklist-table td.saved-qty{text-align:right;font-size:16px;font-weight:850;color:#285b32;font-variant-numeric:tabular-nums}
+.saved-page-open{overflow:hidden}
+</style>
+
+<style>
+.saved-checklist-content{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.saved-checklist-table th,.saved-checklist-table td{padding:10px 7px}
+.saved-checklist-table thead th{font-size:12px;white-space:nowrap}
+.saved-checklist-table .saved-group-row th{padding-left:12px}
+.saved-checklist-table td.saved-index{width:30px;text-align:center;color:var(--muted);font-size:12px;font-weight:800}
+.saved-checklist-table td:nth-child(2){font-size:13px;line-height:1.35}
+.saved-kind{font-weight:850;color:#285b32}
+.saved-checklist-table td.saved-qty{width:48px;font-size:15px}
+.saved-check-cell{width:36px;text-align:center!important}
+.saved-round-check{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:1.7px solid #8b9b8d;border-radius:50%;background:#fff;display:inline-grid;place-content:center;vertical-align:middle;margin:0}
+.saved-round-check:checked{background:#285b32;border-color:#285b32}
+.saved-round-check:checked:before{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);margin-top:-2px}
+.saved-checklist-footer{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;gap:20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:#285b32;color:#fff;box-shadow:0 -3px 14px #1b352322}
+.saved-checklist-footer>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:90px}
+.saved-checklist-footer small{font-size:12px;color:#e1eee2;font-weight:700}
+.saved-checklist-footer strong{font-size:24px;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+</style>
+
+<style>
+.saved-back{font-size:0!important;min-width:38px;min-height:38px;display:grid;place-items:center}
+.saved-back::first-letter{font-size:22px}
+.saved-checklist-heading{flex:1;min-width:0}
+.saved-checklist-heading strong{font-size:18px;letter-spacing:.1px}
+.saved-checklist-heading small#savedInstruction{font-size:11px;color:var(--muted);font-weight:500;line-height:1.3}
+.saved-checklist-table thead th:nth-child(2){color:#171717!important}
+.saved-checklist-table thead th:nth-child(3){text-align:right!important;padding-right:13px!important}
+.saved-checklist-table .saved-group-row th{text-align:left;padding-left:42px!important}
+</style>
+
+<style>
+.saved-back{font-size:22px!important;line-height:1!important;width:40px;height:40px;min-width:40px;padding:0!important;display:grid;place-items:center;color:#285b32!important;background:#e7f1e9!important;border-radius:50%!important}
+.saved-back span{display:block;font-size:25px;line-height:1;transform:translateX(-1px)}
+.saved-instruction-row{padding:5px 16px 0;background:#fffdfa}
+.saved-instruction-row small{display:block;font-size:11px;line-height:1.35;color:var(--muted);font-weight:600}
+.saved-checklist-content{padding-top:8px!important}
+.saved-checklist-table{table-layout:fixed;width:100%}
+.saved-checklist-table thead th:first-child,.saved-checklist-table td.saved-index{width:38px}
+.saved-checklist-table thead th:nth-child(2){width:auto;color:#171717!important}
+.saved-checklist-table thead th:nth-child(3){width:58px;text-align:right!important;padding-right:5px!important}
+.saved-checklist-table thead th:nth-child(4){width:34px;padding:0 3px!important}
+.saved-checklist-table td.saved-index{text-align:center;padding:7px 2px!important}
+.saved-checklist-table td.saved-index span{display:inline-flex;width:24px;height:24px;border:1.5px solid #8b9b8d;border-radius:50%;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#285b32;background:#fff}
+.saved-checklist-table td:nth-child(2){padding-left:5px!important;padding-right:3px!important}
+.saved-checklist-table td.saved-qty{width:58px;text-align:right!important;padding-left:2px!important;padding-right:5px!important;font-variant-numeric:tabular-nums}
+.saved-checklist-table td.saved-check-cell{width:34px;padding:7px 3px!important;text-align:right!important}
+.saved-checklist-table .saved-group-row th{text-align:left!important;padding-left:43px!important}
+</style>
+
+<style>
+/* V53: balance both circular columns and keep the instruction pinned below the title/date. */
+.saved-instruction-row{
+  position:sticky!important;
+  top:68px!important;
+  z-index:3!important;
+  flex:0 0 auto!important;
+  padding:6px 16px 7px!important;
+  background:#fffdfa!important;
+  border-bottom:1px solid var(--line)!important;
+  box-shadow:0 2px 7px #30251d0a!important;
+}
+.saved-checklist-top{z-index:4!important}
+.saved-checklist-table{table-layout:fixed!important;width:100%!important}
+.saved-checklist-table thead th:first-child,
+.saved-checklist-table td.saved-index{width:38px!important}
+.saved-checklist-table thead th:nth-child(3),
+.saved-checklist-table td.saved-qty{width:58px!important;text-align:right!important}
+.saved-checklist-table thead th:nth-child(4),
+.saved-checklist-table td.saved-check-cell{width:38px!important}
+.saved-checklist-table thead th:nth-child(3){padding-right:5px!important}
+.saved-checklist-table td.saved-qty{padding-left:0!important;padding-right:5px!important}
+.saved-checklist-table td.saved-check-cell{
+  padding:7px 0!important;
+  text-align:center!important;
+  vertical-align:middle!important;
+}
+.saved-checklist-table td.saved-index{
+  padding:7px 0!important;
+  text-align:center!important;
+}
+.saved-checklist-table td.saved-check-cell .saved-round-check{
+  display:block!important;
+  margin:0 auto!important;
+}
+.saved-checklist-table thead th:first-child{text-align:center!important;padding:7px 0!important}
+.saved-no-heading{
+  display:inline-flex!important;
+  width:24px!important;height:24px!important;
+  border:1.5px solid #8b9b8d!important;
+  border-radius:50%!important;
+  align-items:center!important;justify-content:center!important;
+  font-size:10px!important;line-height:1!important;
+  font-weight:850!important;color:#285b32!important;
+  background:#fff!important;
+}
+.saved-checklist-table thead th:nth-child(2){padding-left:5px!important}
+</style>
+
+<style>
+/* V54: remove the green column-heading band; distinguish the small numbered markers from check controls. */
+.saved-checklist-table thead{display:none!important}
+.saved-checklist-table td.saved-index span{
+  width:20px!important;
+  height:20px!important;
+  border:1px solid #c9ddca!important;
+  border-radius:50%!important;
+  background:#eaf3e8!important;
+  color:#356b4d!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  line-height:1!important;
+}
+.saved-checklist-table td.saved-check-cell .saved-round-check{
+  width:22px!important;
+  height:22px!important;
+  border:1.5px solid #849b89!important;
+  border-radius:50%!important;
+  background:#fff!important;
+}
+.saved-checklist-table td.saved-check-cell .saved-round-check:checked{
+  background:#285b32!important;
+  border-color:#285b32!important;
+}
+</style>
+
+<style>
+/* V55 fix: keep the hidden header nodes in the DOM for page initialization. */
+.saved-checklist-table thead{display:none!important}
+</style>
+
+<style>
+/* V56: tighten the table's horizontal inset and add a compact unit after quantities. */
+.saved-checklist-content{
+  padding-left:6px!important;
+  padding-right:6px!important;
+}
+.saved-checklist-table th,
+.saved-checklist-table td{
+  padding-left:4px!important;
+  padding-right:4px!important;
+}
+.saved-checklist-table td.saved-index{
+  padding-left:0!important;
+  padding-right:0!important;
+}
+.saved-checklist-table td:nth-child(2){
+  padding-left:4px!important;
+  padding-right:2px!important;
+}
+.saved-checklist-table td.saved-qty{
+  padding-left:0!important;
+  padding-right:3px!important;
+  white-space:nowrap!important;
+}
+.saved-unit{
+  display:inline-block;
+  margin-left:3px;
+  font-size:9px;
+  line-height:1;
+  font-weight:600;
+  color:#8a9288;
+  vertical-align:baseline;
+}
+.saved-checklist-table .saved-group-row th{
+  padding-left:36px!important;
+}
+</style>
+
+<style>
+/* V57: compact, two-sided table layout with the item block left and values/checks right. */
+.saved-checklist-content{
+  width:100%!important;
+  max-width:700px!important;
+  padding:8px 3px 30px!important;
+  margin:0 auto!important;
+}
+.saved-checklist-table{
+  width:96%!important;
+  margin:0 auto!important;
+  table-layout:fixed!important;
+}
+.saved-checklist-table td,
+.saved-checklist-table th{
+  padding-top:9px!important;
+  padding-bottom:9px!important;
+}
+.saved-checklist-table td.saved-index{
+  width:28px!important;
+  padding-left:0!important;
+  padding-right:1px!important;
+  text-align:center!important;
+}
+.saved-checklist-table td:nth-child(2){
+  width:auto!important;
+  padding-left:3px!important;
+  padding-right:3px!important;
+  text-align:left!important;
+}
+.saved-checklist-table td.saved-qty{
+  width:68px!important;
+  padding-left:1px!important;
+  padding-right:2px!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+}
+.saved-checklist-table td.saved-check-cell{
+  width:32px!important;
+  padding-left:1px!important;
+  padding-right:0!important;
+  text-align:right!important;
+}
+.saved-checklist-table .saved-group-row th{
+  padding-left:31px!important;
+}
+.saved-unit{
+  margin-left:2px!important;
+  font-size:9px!important;
+}
+/* Use a real CSS checkmark image so the tick remains visible on mobile browsers. */
+.saved-checklist-table td.saved-check-cell .saved-round-check{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  display:block!important;
+  width:21px!important;
+  height:21px!important;
+  margin:0 auto!important;
+  border:1.5px solid #849b89!important;
+  border-radius:50%!important;
+  background-color:#fff!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  background-size:12px 12px!important;
+}
+.saved-checklist-table td.saved-check-cell .saved-round-check:checked{
+  background-color:#285b32!important;
+  border-color:#285b32!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.2 6.3 11.3 13 4.7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+}
+</style>
+
+<style>
+/* V58: tighter table footprint and compact left/right content groups. */
+.saved-checklist-content{
+  width:100%!important;
+  max-width:none!important;
+  padding:7px 0 30px!important;
+  margin:0!important;
+}
+.saved-checklist-table{
+  width:88%!important;
+  max-width:520px!important;
+  margin:0 auto!important;
+  table-layout:fixed!important;
+}
+.saved-checklist-table td,
+.saved-checklist-table th{
+  padding-top:8px!important;
+  padding-bottom:8px!important;
+}
+.saved-checklist-table td.saved-index{
+  width:25px!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  text-align:left!important;
+}
+.saved-checklist-table td.saved-index span{
+  width:19px!important;
+  height:19px!important;
+}
+.saved-checklist-table td:nth-child(2){
+  padding-left:0!important;
+  padding-right:1px!important;
+  text-align:left!important;
+}
+.saved-checklist-table td.saved-qty{
+  width:64px!important;
+  padding-left:0!important;
+  padding-right:1px!important;
+  text-align:right!important;
+}
+.saved-checklist-table td.saved-check-cell{
+  width:29px!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  text-align:right!important;
+}
+.saved-checklist-table .saved-group-row th{
+  padding-left:25px!important;
+}
+/* Clear the old pseudo-element tick that was rendering as a stray white stroke. */
+.saved-checklist-table td.saved-check-cell .saved-round-check::before,
+.saved-checklist-table td.saved-check-cell .saved-round-check::after{
+  content:none!important;
+  display:none!important;
+}
+.saved-checklist-table td.saved-check-cell .saved-round-check{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  position:relative!important;
+  width:20px!important;
+  height:20px!important;
+  min-width:20px!important;
+  margin:0!important;
+  border:1.5px solid #849b89!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+.saved-checklist-table td.saved-check-cell .saved-round-check:checked{
+  background-color:#285b32!important;
+  border-color:#285b32!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.2 6.1 11.5 13.5 4.3' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:11px 11px!important;
+}
+</style>
+
+<style>
+/* V59: keep number + item as one compact left group; anchor quantity + check at the right. */
+.saved-checklist-table{
+  width:92%!important;
+  max-width:520px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  table-layout:fixed!important;
+}
+.saved-checklist-table td.saved-index{
+  width:22px!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  text-align:left!important;
+  white-space:nowrap!important;
+}
+.saved-checklist-table td.saved-index span{
+  margin:0!important;
+}
+.saved-checklist-table td:nth-child(2){
+  padding-left:0!important;
+  padding-right:0!important;
+  text-align:left!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  word-break:normal!important;
+}
+.saved-checklist-table td.saved-qty{
+  width:62px!important;
+  padding-left:0!important;
+  padding-right:1px!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+}
+.saved-checklist-table td.saved-check-cell{
+  width:27px!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  text-align:right!important;
+}
+.saved-checklist-table .saved-group-row th{
+  padding-left:22px!important;
+}
+</style>
+
+<style>
+/* V60: rebuild the four real table columns: number | item | quantity | checkbox. */
+.saved-checklist-content{
+  width:100%!important; max-width:none!important;
+  padding-left:0!important; padding-right:0!important; margin:0!important;
+  overflow-x:visible!important;
+}
+.saved-checklist-table{
+  width:100%!important; max-width:none!important; margin:0!important;
+  table-layout:fixed!important; border-collapse:collapse!important;
+}
+.saved-checklist-table tr:not(.saved-group-row) td{
+  box-sizing:border-box!important; padding-top:8px!important; padding-bottom:8px!important;
+}
+.saved-checklist-table tr:not(.saved-group-row) td:nth-child(1),
+.saved-checklist-table tr:not(.saved-group-row) td.saved-index{
+  width:22px!important; min-width:22px!important;
+  padding-left:0!important; padding-right:0!important;
+  text-align:left!important; white-space:nowrap!important;
+}
+.saved-checklist-table td.saved-index span{
+  display:inline-flex!important; width:19px!important; height:19px!important;
+  margin:0!important; align-items:center!important; justify-content:center!important;
+}
+.saved-checklist-table tr:not(.saved-group-row) td:nth-child(2){
+  width:auto!important; min-width:0!important;
+  padding-left:0!important; padding-right:0!important;
+  text-align:left!important; white-space:nowrap!important;
+  word-break:keep-all!important; overflow:visible!important;
+  font-size:12px!important; line-height:1.2!important;
+}
+.saved-checklist-table td.saved-qty{
+  width:64px!important; min-width:64px!important;
+  padding-left:0!important; padding-right:2px!important;
+  text-align:right!important; white-space:nowrap!important;
+}
+.saved-checklist-table tr:not(.saved-group-row) td:nth-child(4),
+.saved-checklist-table td.saved-check-cell{
+  width:28px!important; min-width:28px!important;
+  padding-left:0!important; padding-right:2px!important;
+  text-align:right!important;
+}
+.saved-checklist-table td.saved-check-cell .saved-round-check{
+  display:block!important; margin:0 0 0 auto!important;
+}
+.saved-checklist-table .saved-group-row th{padding-left:22px!important;}
+</style>
+
+<style>
+/* V61: inset table; left and right content are paired, not spread across four columns. */
+.saved-checklist-content{
+  width:100%!important;
+  padding:0!important;
+  margin:0!important;
+  overflow-x:visible!important;
+}
+.saved-checklist-table{
+  width:92%!important;
+  max-width:520px!important;
+  margin:0 auto!important;
+  table-layout:auto!important;
+  border-collapse:collapse!important;
+}
+.saved-checklist-table .saved-item-row{
+  display:flex!important;
+  width:100%!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+}
+.saved-checklist-table .saved-item-row > .saved-left-group,
+.saved-checklist-table .saved-item-row > .saved-right-group{
+  display:flex!important;
+  align-items:center!important;
+  border:0!important;
+  box-sizing:border-box!important;
+  padding-top:8px!important;
+  padding-bottom:8px!important;
+}
+.saved-checklist-table .saved-item-row > .saved-left-group{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  padding-left:7px!important;
+  padding-right:0!important;
+  text-align:left!important;
+}
+.saved-checklist-table .saved-item-row > .saved-right-group{
+  flex:0 0 auto!important;
+  justify-content:flex-end!important;
+  gap:10px!important;
+  padding-left:0!important;
+  padding-right:7px!important;
+  text-align:right!important;
+}
+.saved-checklist-table .saved-index{
+  flex:0 0 20px!important;
+  width:20px!important;
+  padding:0!important;
+  margin:0!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+}
+.saved-checklist-table .saved-index > span{
+  display:inline-flex!important;
+  width:19px!important;
+  height:19px!important;
+  margin:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.saved-checklist-table .saved-item-name{
+  display:inline-block!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  text-align:left!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+}
+.saved-checklist-table .saved-qty{
+  display:inline-block!important;
+  flex:0 0 52px!important;
+  width:52px!important;
+  padding:0!important;
+  margin:0!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+}
+.saved-checklist-table .saved-check-cell{
+  display:flex!important;
+  flex:0 0 20px!important;
+  width:20px!important;
+  padding:0!important;
+  margin:0!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+}
+.saved-checklist-table .saved-check-cell .saved-round-check{
+  display:block!important;
+  margin:0!important;
+}
+.saved-checklist-table .saved-group-row th{
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding-left:22px!important;
+  padding-right:7px!important;
+}
+</style>
+
+<style>
+/* V62: restore the pale-green number badge and give both sides clear inner gutters. */
+.saved-checklist-table .saved-item-row > .saved-left-group{
+  padding-left:14px!important;
+  padding-right:0!important;
+  gap:5px!important;
+}
+.saved-checklist-table .saved-item-row > .saved-right-group{
+  padding-left:0!important;
+  padding-right:14px!important;
+  gap:10px!important;
+}
+.saved-checklist-table .saved-index{
+  display:inline-flex!important;
+  flex:0 0 20px!important;
+  width:20px!important;
+  height:20px!important;
+  padding:0!important;
+  margin:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:50%!important;
+  background:#eaf3e8!important;
+  border:1px solid #c9ddca!important;
+  box-sizing:border-box!important;
+  color:#356b4d!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  line-height:1!important;
+}
+.saved-checklist-table .saved-index > span{
+  display:inline!important;
+  width:auto!important;
+  height:auto!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:inherit!important;
+  font-size:inherit!important;
+  font-weight:inherit!important;
+  line-height:inherit!important;
+}
+.saved-checklist-table .saved-group-row th{
+  padding-left:29px!important;
+  padding-right:14px!important;
+}
+</style>
+
+<style>
+/* V63: increase horizontal inset inside every checklist item row. */
+.saved-checklist-table .saved-item-row > .saved-left-group{
+  padding-left:22px!important;
+}
+.saved-checklist-table .saved-item-row > .saved-right-group{
+  padding-right:22px!important;
+}
+.saved-checklist-table .saved-group-row th{
+  padding-left:37px!important;
+  padding-right:22px!important;
+}
+</style>
+
+<style>
+/* V64: create a visibly inset inner row frame inside the outer checklist table. */
+.saved-checklist-table{
+  width:92%!important;
+  max-width:520px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+.saved-checklist-table .saved-item-row{
+  display:flex!important;
+  width:calc(100% - 32px)!important;
+  max-width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  box-sizing:border-box!important;
+  padding-left:12px!important;
+  padding-right:12px!important;
+  border-radius:9px!important;
+}
+.saved-checklist-table .saved-item-row > .saved-left-group{
+  padding-left:0!important;
+}
+.saved-checklist-table .saved-item-row > .saved-right-group{
+  padding-right:0!important;
+}
+.saved-checklist-table .saved-group-row th{
+  padding-left:29px!important;
+  padding-right:29px!important;
+}
+</style>
+
+<style>
+/* V65: slightly narrower inner gutters, clearer type, and a reliable visible tick. */
+.saved-checklist-table .saved-item-row{
+  width:calc(100% - 24px)!important;
+  padding-left:10px!important;
+  padding-right:10px!important;
+}
+.saved-checklist-table .saved-item-name{
+  font-size:13px!important;
+  line-height:1.25!important;
+}
+.saved-checklist-table .saved-kind{
+  font-size:inherit!important;
+}
+.saved-checklist-table .saved-round-check{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  width:20px!important;
+  height:20px!important;
+  min-width:20px!important;
+  border:1.5px solid #849b89!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  position:relative!important;
+}
+.saved-checklist-table .saved-round-check:checked{
+  background-color:#285b32!important;
+  border-color:#285b32!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.2 6.1 11.5 13.5 4.3' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:12px 12px!important;
+}
+</style>
+
+<style>
+/* V66: requested item typography; keep category headings untouched. */
+.saved-checklist-table .saved-item-name{
+  font-size:18px!important;
+  line-height:1.25!important;
+}
+.saved-checklist-table .saved-index{
+  font-size:12px!important;
+}
+/* Replace the inconsistent SVG stroke with one crisp check glyph. */
+.saved-checklist-table .saved-round-check,
+.saved-checklist-table .saved-round-check:checked{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  background-image:none!important;
+  background-color:#fff!important;
+  border:1.5px solid #849b89!important;
+  box-shadow:none!important;
+  position:relative!important;
+}
+.saved-checklist-table .saved-round-check::before,
+.saved-checklist-table .saved-round-check::after{
+  content:none!important;
+  display:none!important;
+}
+.saved-checklist-table .saved-round-check:checked{
+  background-color:#285b32!important;
+  border-color:#285b32!important;
+}
+.saved-checklist-table .saved-round-check:checked::after{
+  content:"✓"!important;
+  display:flex!important;
+  position:absolute!important;
+  inset:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  color:#fff!important;
+  font-family:Arial,sans-serif!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  line-height:1!important;
+}
+</style>
+
+<style>
+/* V67: match cake-name typography to the main cake cards; distinguish FR in blue. */
+.saved-checklist-table .saved-item-name{
+  font-size:16px!important;
+  font-weight:850!important;
+  line-height:1.25!important;
+}
+.saved-checklist-table .saved-kind{
+  font-weight:850!important;
+}
+.saved-checklist-table .saved-kind.saved-fr-kind{
+  color:#3888c7!important;
+}
+</style>
+
+<style>
+/* V68: ensure the complete saved checklist, including the final Seasonal section, can scroll into view. */
+.saved-checklist-page{
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.saved-checklist-content{
+  flex:0 0 auto!important;
+  min-height:max-content!important;
+  padding-bottom:calc(110px + env(safe-area-inset-bottom))!important;
+}
+.saved-checklist-table .saved-group-row{
+  display:block!important;
+  width:100%!important;
+}
+.saved-checklist-table .saved-group-row th{
+  display:block!important;
+  width:100%!important;
+}
+</style>
+
+<style>
+/* V69: make the saved quantity value as prominent as the Fresh / FR item text. */
+.saved-checklist-table .saved-qty{
+  font-size:16px!important;
+  font-weight:850!important;
+  line-height:1.25!important;
+  color:#285b32!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.saved-checklist-table .saved-qty .saved-unit{
+  font-size:9px!important;
+  font-weight:600!important;
+  line-height:1!important;
+  color:#8a9288!important;
+  vertical-align:baseline!important;
+}
+</style>
+
+<style>
+/* V70: spacing below the instruction, and the same check glyph/style as the main checklist. */
+.saved-checklist-content{
+  padding-top:14px!important;
+}
+.saved-checklist-table .saved-round-check:checked{
+  background-color:#78916d!important;
+  border-color:#78916d!important;
+}
+.saved-checklist-table .saved-round-check:checked::after{
+  content:"✓"!important;
+  display:flex!important;
+  position:absolute!important;
+  inset:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  color:#fff!important;
+  font-family:Arial,sans-serif!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  line-height:1!important;
+}
+</style>
+
+<style>
+.bottom #reset{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+.bottom #reset .reset-icon{font-size:18px!important;line-height:1!important;font-weight:800!important}
+.bottom #save{white-space:nowrap!important}
+</style>
+
+<style>
+/* V72: Review Cake Count check control matches the supplied green circle / white check. */
+.saved-checklist-table .saved-round-check,
+.saved-checklist-table .saved-round-check:checked{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  position:relative!important;
+  display:inline-block!important;
+  box-sizing:border-box!important;
+  width:56px!important;
+  height:56px!important;
+  min-width:56px!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#356d54!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+.saved-checklist-table .saved-round-check:not(:checked){
+  background:#fff!important;
+  border:2px solid #9aab9f!important;
+}
+.saved-checklist-table .saved-round-check::before,
+.saved-checklist-table .saved-round-check::after{
+  content:none!important;
+  display:none!important;
+}
+.saved-checklist-table .saved-round-check:checked::after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  left:18px!important;
+  top:14px!important;
+  width:18px!important;
+  height:11px!important;
+  border-left:4px solid #fff!important;
+  border-bottom:4px solid #fff!important;
+  border-radius:1px!important;
+  transform:rotate(-45deg)!important;
+  box-sizing:content-box!important;
+}
+.saved-checklist-table .saved-check-cell{
+  width:64px!important;
+  min-width:64px!important;
+  text-align:center!important;
+  vertical-align:middle!important;
+}
+</style>
+
+<style>
+/* V73: retain the reference green circle and white tick, at the original V71 control size. */
+.saved-checklist-table .saved-round-check,
+.saved-checklist-table .saved-round-check:checked{
+  width:22px!important;
+  height:22px!important;
+  min-width:22px!important;
+  border-radius:50%!important;
+}
+.saved-checklist-table .saved-round-check:not(:checked){
+  border:1.5px solid #9aab9f!important;
+}
+.saved-checklist-table .saved-round-check:checked::after{
+  left:7px!important;
+  top:5px!important;
+  width:7px!important;
+  height:5px!important;
+  border-left:2.5px solid #fff!important;
+  border-bottom:2.5px solid #fff!important;
+}
+.saved-checklist-table .saved-check-cell{
+  width:36px!important;
+  min-width:36px!important;
+}
+</style>
+
+<style>
+.review-fixed-header{
+ position:sticky!important;top:0!important;z-index:20!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;padding:10px 16px!important;
+ padding-top:10px!important;
+ background:rgba(255,253,250,.94)!important;
+ backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+ border-bottom:1px solid var(--line)!important;
+ box-shadow:0 2px 10px #30251d12!important;
+ flex:0 0 auto!important;
+}
+.review-fixed-header .brand{font-size:22px!important;font-weight:900!important;white-space:nowrap!important}
+.review-fixed-header .header-tools{display:flex!important;align-items:center!important;gap:8px!important}
+.review-fixed-header .datebox{display:flex!important;align-items:center!important;gap:4px!important}
+.review-fixed-header .datebox input{width:34px!important;max-width:34px!important;opacity:.02!important;margin-left:-28px!important}
+.saved-checklist-top{top:58px!important}
+</style>
+
+<style>
+/* V75: isolate the Review header from the global main-header positioning rules. */
+header.review-fixed-header{
+ position:sticky!important;
+ top:0!important;left:auto!important;right:auto!important;
+ transform:none!important;
+ width:100%!important;max-width:none!important;
+ min-width:100%!important;
+ box-sizing:border-box!important;
+ margin:0!important;
+ flex:0 0 auto!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ padding:10px 16px!important;
+ background:rgba(255,253,250,.96)!important;
+ z-index:30!important;
+}
+.review-fixed-header .brand{
+ display:block!important;
+ flex:0 1 auto!important;
+ min-width:0!important;
+ font-size:20px!important;
+ font-weight:900!important;
+ white-space:nowrap!important;
+ color:var(--green)!important;
+}
+.review-fixed-header .header-tools{
+ display:flex!important;
+ flex:0 0 auto!important;
+ margin-left:auto!important;
+ align-items:center!important;
+ justify-content:flex-end!important;
+}
+.review-fixed-header #reviewLanguage{
+ min-width:82px!important;
+ max-width:120px!important;
+}
+</style>
+
+<style>
+/* V76: one continuous fixed frosted-glass header stack for Review. */
+.review-sticky-stack{
+ position:sticky!important;top:0!important;z-index:40!important;
+ flex:0 0 auto!important;width:100%!important;
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ margin:0!important;padding:0!important;
+ background:rgba(255,253,250,.82)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+ backdrop-filter:blur(18px) saturate(155%)!important;
+ box-shadow:0 5px 18px rgba(48,37,29,.13)!important;
+ border-bottom:1px solid rgba(255,255,255,.72)!important;
+}
+.review-sticky-stack header.review-fixed-header{
+ position:relative!important;top:auto!important;left:auto!important;right:auto!important;
+ transform:none!important;width:100%!important;min-width:100%!important;max-width:none!important;
+ margin:0!important;padding:9px 16px!important;box-sizing:border-box!important;
+ background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.review-sticky-stack .saved-checklist-top{
+ position:relative!important;top:auto!important;z-index:auto!important;
+ margin:0!important;padding:5px 16px 6px!important;min-height:0!important;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;gap:10px!important;
+}
+.review-sticky-stack .saved-checklist-heading{gap:1px!important}
+.review-sticky-stack .saved-checklist-heading strong{line-height:1.12!important}
+.review-sticky-stack .saved-checklist-heading small{line-height:1.1!important}
+.review-sticky-stack .saved-instruction-row{
+ position:relative!important;top:auto!important;z-index:auto!important;
+ margin:0!important;padding:5px 16px 7px!important;
+ background:transparent!important;border:0!important;
+ border-top:1px solid rgba(100,120,105,.10)!important;
+ box-shadow:none!important;flex:0 0 auto!important;
+}
+.review-sticky-stack .saved-instruction-row small{line-height:1.3!important}
+</style>
+
+<style>
+/* V77: balance the space above the first checklist group and match the main-page progress stats. */
+.saved-checklist-content{
+  padding-top:28px!important;
+  padding-bottom:calc(110px + env(safe-area-inset-bottom))!important;
+}
+.saved-checklist-footer{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-around!important;
+  gap:8px!important;
+  padding:8px!important;
+}
+.saved-checklist-footer>div{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  flex:1!important;
+  min-width:0!important;
+  padding:5px 7px!important;
+  border:1px solid #ffffff35!important;
+  border-radius:9px!important;
+  background:#ffffff12!important;
+}
+.saved-checklist-footer small{
+  font-size:11px!important;
+  line-height:1.2!important;
+  color:#f5e9dc!important;
+  font-weight:700!important;
+  white-space:nowrap!important;
+}
+.saved-checklist-footer strong{
+  font-size:16px!important;
+  line-height:1!important;
+  color:#fff!important;
+  font-weight:900!important;
+  font-variant-numeric:tabular-nums!important;
+}
+</style>
+
+<style>
+/* V78: match the main language selector and center the Review heading/instruction. */
+#reviewLanguage{
+ border:1px solid var(--line)!important;
+ border-radius:10px!important;
+ background:#fff!important;
+ padding:7px 6px!important;
+ color:var(--ink)!important;
+ font-size:12px!important;
+ max-width:94px!important;
+}
+.review-sticky-stack .saved-checklist-top{
+ position:relative!important;
+ justify-content:center!important;
+ min-height:48px!important;
+}
+.review-sticky-stack .saved-checklist-heading{
+ position:absolute!important;
+ left:50%!important;
+ top:50%!important;
+ transform:translate(-50%,-50%)!important;
+ width:max-content!important;
+ max-width:calc(100% - 100px)!important;
+ min-width:0!important;
+ text-align:center!important;
+ align-items:center!important;
+}
+.review-sticky-stack .saved-checklist-heading strong{
+ text-align:center!important;
+ white-space:nowrap!important;
+}
+.review-sticky-stack .saved-checklist-heading small{
+ text-align:center!important;
+ white-space:nowrap!important;
+}
+.review-sticky-stack .saved-instruction-row{
+ text-align:center!important;
+}
+.review-sticky-stack .saved-instruction-row small{
+ text-align:center!important;
+}
+</style>
+
+<style>
+/* V79: place the Review back arrow centered at the very bottom, below the stats. */
+.saved-checklist-footer{
+ display:grid!important;
+ grid-template-columns:1fr 1fr!important;
+ grid-template-rows:auto auto!important;
+ justify-items:stretch!important;
+ align-items:center!important;
+ row-gap:5px!important;
+}
+.saved-checklist-footer .saved-back-bottom{
+ grid-column:1 / -1!important;
+ justify-self:center!important;
+ align-self:center!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:34px!important;
+ height:28px!important;
+ min-width:34px!important;
+ margin:0 auto!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:50%!important;
+ background:rgba(255,255,255,.16)!important;
+ color:#fff!important;
+ box-shadow:none!important;
+ font-size:22px!important;
+ line-height:1!important;
+}
+</style>
+
+<style>
+/* V80: back arrow sits after the checklist table and before the fixed stats bar. */
+.saved-back-row{
+ display:flex!important;
+ width:100%!important;
+ justify-content:center!important;
+ align-items:center!important;
+ padding:12px 0 calc(14px + env(safe-area-inset-bottom))!important;
+ margin:0!important;
+ flex:0 0 auto!important;
+}
+.saved-back-row .saved-back-bottom{
+ position:static!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:34px!important;
+ height:28px!important;
+ min-width:34px!important;
+ margin:0 auto!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:50%!important;
+ background:#e8f0e9!important;
+ color:#285b32!important;
+ box-shadow:none!important;
+ font-size:22px!important;
+ line-height:1!important;
+}
+.saved-checklist-footer{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:space-around!important;
+ gap:8px!important;
+}
+.saved-checklist-footer .saved-back-bottom{display:none!important}
+.saved-checklist-content{
+ padding-bottom:12px!important;
+}
+</style>
+
+<style>
+/* V81: reserve enough scroll space for the full back arrow above the fixed footer. */
+.saved-checklist-content{
+ padding-bottom:30px!important;
+}
+.saved-back-row{
+ min-height:58px!important;
+ padding:14px 0 22px!important;
+ box-sizing:border-box!important;
+}
+.saved-back-row .saved-back-bottom{
+ width:38px!important;
+ height:34px!important;
+ min-width:38px!important;
+ font-size:24px!important;
+}
+</style>
+
+<style>
+/* V83: equalize the whitespace above and below the Review back arrow. */
+.saved-back-row{
+ min-height:78px!important;
+ padding:22px 0!important;
+ box-sizing:border-box!important;
+}
+.saved-back-row .saved-back-bottom{
+ margin:0 auto!important;
+}
+</style>
+
+<style>
+/* V84: create real scrollable clearance BELOW the back arrow so the fixed stats bar cannot cover it. */
+.saved-back-row{
+  min-height:150px!important;
+  height:auto!important;
+  padding:22px 0 calc(110px + env(safe-area-inset-bottom))!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  flex:0 0 auto!important;
+  position:relative!important;
+  z-index:6!important;
+}
+.saved-back-row .saved-back-bottom{
+  position:relative!important;
+  z-index:7!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  height:34px!important;
+  min-height:34px!important;
+}
+.saved-checklist-page{
+  padding-bottom:0!important;
+  scroll-padding-bottom:calc(130px + env(safe-area-inset-bottom))!important;
+}
+.saved-checklist-footer{
+  z-index:20!important;
+}
+</style>
