@@ -154,6 +154,12 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
    <thead><tr><th id="savedItemHead"><span class="saved-no-heading">No.</span></th><th id="savedQtyHead">Checklist Items</th><th id="savedValueHead">Quantity</th><th></th></tr></thead>
    <tbody id="savedChecklistRows"></tbody>
   </table>
+  <section class="expired-section" aria-labelledby="expiredTitle">
+   <div class="expired-list">
+    <div class="expired-heading saved-group-row" id="expiredTitle">Expired</div>
+    <div id="expiredRows"></div>
+   </div>
+  </section>
  </div>
  <div id="checklistSummary" class="checklist-summary"></div>
  <div class="saved-back-row"><button type="button" id="savedChecklistBack" class="saved-back saved-back-bottom" aria-label="Back"><span aria-hidden="true">←</span></button></div>
@@ -290,7 +296,7 @@ function render(){
  }).join('')}</div></details>`).join('');
  const totalItems=categoryGroups.reduce((sum,g)=>sum+g[2].length*((g[1]==='daily'||g[1]==='noncream')?2:1),0);
  const totalText={zh:`需要检查并填写共 ${totalItems} 项。请检查所填写的数量是否正确！`,ja:`確認・入力が必要な項目は合計 ${totalItems} 項目です。入力した数量が正しいか確認してください！`,en:`Total items to check and enter: ${totalItems}. Please check that all quantities entered are correct!`};
- $('checklistSummary').innerHTML=`<span class="summary-label">${language==='ja'?'確認・入力が必要な項目':language==='en'?'Checklist items to check':'需要填写的项目数量为'}</span><span class="summary-number">${totalItems}</span><span class="summary-warning">${language==='ja'?'入力した数量が正しいか確認してください！':language==='en'?'Please check that all quantities entered are correct!':'请检查是否正确！'}</span>`;
+ $('checklistSummary').innerHTML=`<span class="summary-label">${language==='ja'?'確認・入力が必要な項目':language==='en'?'Checklist items to check':'需要填写的项目数量为'}</span><span class="summary-number">${totalItems}</span><span class="summary-warning">${language==='ja'?'入力した数量が正しいか確認してください！<br>忘れずにWastageも追加してください！':language==='en'?'Please check that all quantities entered are correct!<br>Don’t forget to add Wastage!':'请检查是否正确！<br>不要忘了添加Wastage！'}</span>`;
  updateCakeCountStats();
  $('pendingLabel').textContent=tr('pending');$('completedLabel').textContent=tr('completed');
 }
@@ -328,12 +334,15 @@ function showSavedChecklist(){
   groups.push(['Seasonal',['Matcha Bûche de Noël'],false]);
  }
  const labels={
-  zh:{title:'今日蛋糕盘点检查',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'正确无误地填写完一项 check list 后，请在它后面打勾。',pending:'待填写',completed:'已填写'},
-  ja:{title:'本日のケーキ数を確認',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'チェックリストを正しく記入したら、その項目の後ろにチェックを入れてください。',pending:'未記入',completed:'記入済み'},
-  en:{title:'Review Today\'s Cake Count',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'After completing each checklist item accurately, tick the box beside it.',pending:'To fill in',completed:'Filled in'}
+  zh:{title:'今日蛋糕盘点检查',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'正确无误地填写完一项 check list 后，请在它后面打勾。',pending:'待填写',completed:'已填写',expired:'Expired',cake:'蛋糕',exp:'EXP',none:'None'},
+  ja:{title:'本日のケーキ数を確認',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'チェックリストを正しく記入したら、その項目の後ろにチェックを入れてください。',pending:'未記入',completed:'記入済み',expired:'Expired',cake:'ケーキ',exp:'EXP',none:'なし'},
+  en:{title:'Review Today\'s Cake Count',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'After completing each checklist item accurately, tick the box beside it.',pending:'To fill in',completed:'Filled in',expired:'Expired',cake:'Cake',exp:'EXP',none:'None'}
  }[language]||{};
  $('savedTitle').textContent=labels.title;$('savedInstruction').textContent=labels.instruction;
  $('savedItemHead').textContent='No.';$('savedQtyHead').textContent=labels.item;$('savedValueHead').textContent=labels.qty;
+ $('expiredTitle').textContent=labels.expired;
+ const expiredEntries=cakes.map(([name])=>({name,exp:String(data[name]?.exp??'').trim()})).filter(x=>x.exp!=='');
+ $('expiredRows').innerHTML=expiredEntries.length?expiredEntries.map(x=>`<div class="expired-item-row"><span class="expired-cake-name">${esc(x.name)}</span><span class="expired-quantity">${esc(x.exp)}<small>pc</small></span></div>`).join(''):`<div class="expired-none">${labels.none}</div>`;
  $('savedPendingLabel').textContent=labels.pending;$('savedCompletedLabel').textContent=labels.completed;
  const dateParts=$('date').value.split('-').map(Number);
  const reviewDateObj=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
@@ -373,7 +382,160 @@ $('reset').addEventListener('click',()=>{if(confirm('重置当天所有输入和
 try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate();applyLanguage();
 </script>
 
+
+<style>
+/* V100: Expired heading and cake rows share one enclosing panel. */
+.expired-list>.expired-heading{border-bottom:1px solid #f0d5d5!important;border-radius:0!important}
+.expired-list>#expiredRows{display:block!important}
+.expired-section{
+  width:100%!important;
+  max-width:none!important;
+  margin:18px 0 0!important;
+  text-align:initial!important;
+}
+.expired-heading{
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:12px 10px 8px!important;
+  border-radius:8px 8px 0 0!important;
+  background:#f0e9df!important;
+  color:var(--brown)!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  line-height:1.3!important;
+  text-align:left!important;
+}
+.expired-list{
+  width:100%!important;
+  border:1px solid #f0cccc!important;
+  border-radius:10px!important;
+  overflow:hidden!important;
+  background:#fff0f0!important;
+}
+.expired-item-row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  min-height:48px!important;
+  padding:8px 12px!important;
+  border-bottom:1px solid #f0d5d5!important;
+  background:#fff0f0!important;
+}
+.expired-item-row:last-child{border-bottom:0!important}
+.expired-cake-name{
+  min-width:0!important;
+  text-align:left!important;
+  color:#713f3f!important;
+  font-size:13px!important;
+  font-weight:750!important;
+}
+.expired-quantity{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:baseline!important;
+  justify-content:flex-end!important;
+  gap:4px!important;
+  color:#713f3f!important;
+  font-size:16px!important;
+  line-height:1.2!important;
+  font-weight:900!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.expired-quantity small{
+  font-size:10px!important;
+  font-weight:750!important;
+}
+.expired-none{
+  padding:12px!important;
+  text-align:center!important;
+  color:#985454!important;
+  font-size:12px!important;
+  font-weight:650!important;
+}
+.summary-warning{line-height:1.65!important}
+</style>
+
 </body>
+
+<style>
+/* V100: Match the checklist table width and remove all Expired divider/border lines. */
+.expired-section{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+.expired-list{width:100%!important;box-sizing:border-box!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+.expired-list>.expired-heading{border:0!important}
+.expired-item-row{border:0!important}
+.expired-item-row+ .expired-item-row{border-top:0!important}
+.expired-item-row:last-child{border-bottom:0!important}
+</style>
+
+
+<style>
+/* V100: Extend Expired to the same visible edges as the checklist table and badge the item count. */
+.saved-checklist-content .expired-section{
+  width:calc(100% + 12px)!important;
+  max-width:none!important;
+  margin-left:-6px!important;
+  margin-right:-6px!important;
+  box-sizing:border-box!important;
+}
+.saved-checklist-content .expired-list{
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+.checklist-summary .summary-number{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  border-radius:50%!important;
+  background:#e4efdf!important;
+  color:#285b32!important;
+  font-size:19px!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  font-weight:900!important;
+}
+</style>
+
+
+<style>
+/* V100: align Expired to the checklist content edges; slightly enlarge the count badge. */
+#savedChecklistPage .saved-checklist-content .expired-section{
+  width:100%!important;
+  max-width:none!important;
+  margin:18px 0 0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+#savedChecklistPage .saved-checklist-content .expired-list{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+#savedChecklistPage .checklist-summary .summary-number{
+  width:40px!important;
+  height:40px!important;
+  min-width:40px!important;
+  font-size:23px!important;
+}
+</style>
+
+
+<style>
+/* V100: inset the entire Expired panel slightly from the checklist content edges. */
+#savedChecklistPage .saved-checklist-content .expired-list{
+  width:calc(100% - 36px)!important;
+  max-width:none!important;
+  margin:0 auto!important;
+  box-sizing:border-box!important;
+}
+</style>
+
 </html>
 <style>
 /* V37 color refinements */
@@ -1937,4 +2099,42 @@ header.review-fixed-header{
 .cake .cake-check-items .mini-check i{
   display:none!important;
 }
+</style>
+
+<style>
+/* V92: separate expired-cake summary beneath the Review checklist */
+.expired-section{width:100%;margin:18px auto 0}
+.expired-section h2{margin:0 0 7px;padding:0 2px;font-size:14px;line-height:1.3;font-weight:900;color:var(--ink)}
+.expired-table{margin:0!important}
+.expired-table th,.expired-table td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}
+.expired-table th{font-weight:800;color:var(--muted);background:#f7f3ed}
+.expired-table td{font-weight:700;color:var(--ink)}
+.expired-table .expired-none{text-align:center;color:var(--muted);font-weight:650}
+</style>
+
+<style>
+/* V100: center and highlight the Expired table; add the wastage reminder */
+.expired-section{
+  width:calc(100% - 24px)!important;
+  max-width:420px!important;
+  margin:18px auto 0!important;
+  text-align:center!important;
+}
+.expired-section h2{text-align:center!important}
+.expired-table{
+  width:100%!important;
+  margin:0 auto!important;
+  background:#fff0f0!important;
+  border:1px solid #f0cccc!important;
+  border-radius:10px!important;
+  overflow:hidden!important;
+}
+.expired-table th,.expired-table td{
+  text-align:center!important;
+  background:#fff0f0!important;
+  border-bottom:1px solid #f0d5d5!important;
+}
+.expired-table th{color:#985454!important}
+.expired-table td{color:#713f3f!important}
+.expired-table .expired-none{color:#985454!important}
 </style>
