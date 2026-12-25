@@ -341,7 +341,7 @@ function showSavedChecklist(){
  $('savedTitle').textContent=labels.title;$('savedInstruction').textContent=labels.instruction;
  $('savedItemHead').textContent='No.';$('savedQtyHead').textContent=labels.item;$('savedValueHead').textContent=labels.qty;
  $('expiredTitle').textContent=labels.expired;
- const expiredEntries=cakes.map(([name])=>({name,exp:String(data[name]?.exp??'').trim()})).filter(x=>x.exp!=='');
+ const expiredEntries=cakes.map(([name])=>({name,exp:String(data[name]?.exp??'').trim()})).filter(x=>x.exp!==''&&Number(x.exp)!==0);
  $('expiredRows').innerHTML=expiredEntries.length?expiredEntries.map(x=>`<div class="expired-item-row"><span class="expired-cake-name">${esc(x.name)}</span><span class="expired-quantity">${esc(x.exp)}<small>pc</small></span></div>`).join(''):`<div class="expired-none">${labels.none}</div>`;
  $('savedPendingLabel').textContent=labels.pending;$('savedCompletedLabel').textContent=labels.completed;
  const dateParts=$('date').value.split('-').map(Number);
@@ -384,7 +384,7 @@ try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate
 
 
 <style>
-/* V100: Expired heading and cake rows share one enclosing panel. */
+/* V101: Expired heading and cake rows share one enclosing panel. */
 .expired-list>.expired-heading{border-bottom:1px solid #f0d5d5!important;border-radius:0!important}
 .expired-list>#expiredRows{display:block!important}
 .expired-section{
@@ -461,7 +461,7 @@ try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate
 </body>
 
 <style>
-/* V100: Match the checklist table width and remove all Expired divider/border lines. */
+/* V101: Match the checklist table width and remove all Expired divider/border lines. */
 .expired-section{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
 .expired-list{width:100%!important;box-sizing:border-box!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
 .expired-list>.expired-heading{border:0!important}
@@ -472,7 +472,7 @@ try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate
 
 
 <style>
-/* V100: Extend Expired to the same visible edges as the checklist table and badge the item count. */
+/* V101: Extend Expired to the same visible edges as the checklist table and badge the item count. */
 .saved-checklist-content .expired-section{
   width:calc(100% + 12px)!important;
   max-width:none!important;
@@ -503,7 +503,7 @@ try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate
 
 
 <style>
-/* V100: align Expired to the checklist content edges; slightly enlarge the count badge. */
+/* V101: align Expired to the checklist content edges; slightly enlarge the count badge. */
 #savedChecklistPage .saved-checklist-content .expired-section{
   width:100%!important;
   max-width:none!important;
@@ -527,7 +527,7 @@ try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate
 
 
 <style>
-/* V100: inset the entire Expired panel slightly from the checklist content edges. */
+/* V101: inset the entire Expired panel slightly from the checklist content edges. */
 #savedChecklistPage .saved-checklist-content .expired-list{
   width:calc(100% - 36px)!important;
   max-width:none!important;
@@ -2113,7 +2113,7 @@ header.review-fixed-header{
 </style>
 
 <style>
-/* V100: center and highlight the Expired table; add the wastage reminder */
+/* V101: center and highlight the Expired table; add the wastage reminder */
 .expired-section{
   width:calc(100% - 24px)!important;
   max-width:420px!important;
