@@ -119,7 +119,7 @@ main>*{min-width:0;max-width:100%}
  <div class="tip-row"><span class="tip-icon" id="freezeIcon">🧊</span><span class="tip-window"><span class="tip-track"><span class="tip-copy" id="freezeTip">冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！</span><span class="tip-copy" id="freezeTipClone" aria-hidden="true">冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！</span></span></span></div>
 </div>
 </section>
-<section class="cards" id="cards"></section><div id="checklistSummary" class="checklist-summary"></div>
+<section class="cards" id="cards"></section>
 <div class="bottom"><button id="reset" type="button"><span class="reset-icon" aria-hidden="true">↻</span><span id="resetLabel">重置</span></button><button id="save" type="button">Review Today&#39;s Cake Count</button></div>
 </main>
 <section class="stats floating-stats" aria-label="盘点进度">
@@ -142,6 +142,7 @@ main>*{min-width:0;max-width:100%}
    <tbody id="savedChecklistRows"></tbody>
   </table>
  </div>
+ <div id="checklistSummary" class="checklist-summary"></div>
  <div class="saved-back-row"><button type="button" id="savedChecklistBack" class="saved-back saved-back-bottom" aria-label="Back"><span aria-hidden="true">←</span></button></div>
  <div class="saved-checklist-footer"><div><small id="savedPendingLabel">未 check</small><strong id="savedPendingCount">19</strong></div><div><small id="savedCompletedLabel">已 check</small><strong id="savedCompletedCount">0</strong></div></div>
 </div>
@@ -248,7 +249,7 @@ function render(){
   ja:{daily:'冷凍在庫があります。Daily Defrost Sheetに従い、当日必要な数量を解凍してください。',noncream:'冷凍在庫があります。Cake Delivery Sheetの翌日必要数に従って解凍／冷凍してください。',cream:'冷凍在庫はありません。解凍／冷凍は不要です。'},
   en:{daily:'Frozen stock is available. Defrost the quantity required for today according to the Daily Defrost Sheet.',noncream:'Frozen stock is available. Defrost or freeze according to tomorrow’s required quantities on the Cake Delivery Sheet.',cream:'No frozen stock. No defrosting or freezing is required.'}
  };
- $('cards').innerHTML=categoryGroups.map(([group,key,names])=>`<details class="cake-group" open><summary class="category-toggle"><span class="category-title"><span class="category-name">${group}</span><span class="category-meta"><span class="category-count"><strong>${names.length}</strong> cakes</span><span class="category-separator">•</span><span class="category-items"><strong>${names.length * (['daily','noncream'].includes(key)?2:1)}</strong> checklist items</span></span></span>${categoryNotes[language][key]?`<small class="category-description">${categoryNotes[language][key].replace("有冷冻库存。","有冷冻库存。<br>")}</small>`:''}</summary><div class="category-cakes">${cakes.filter(([name])=>names.includes(name)).map(([n,emoji])=>{
+ $('cards').innerHTML=categoryGroups.map(([group,key,names])=>`<details class="cake-group" open><summary class="category-toggle"><span class="category-title"><span class="category-name">${group}</span><span class="category-meta"><span class="category-count"><strong>${names.length}</strong> cakes</span><span class="category-separator">•</span><span class="category-items"><strong>${names.length * (['daily','noncream'].includes(key)?2:1)}</strong> checklist items</span></span></span>${categoryNotes[language][key]?`<small class="category-description">${categoryNotes[language][key].replace(/([.!。])\\s*/,"$1<br>")}</small>`:''}</summary><div class="category-cakes">${cakes.filter(([name])=>names.includes(name)).map(([n,emoji])=>{
   const x=data[n],r=recommendation(n),fresh=currentFresh(n),frozen=currentFrozen(n);
   const fullyChecked=['upper','lower','closeFresh','exp','frozen'].every(k=>String(x[k]??'').trim()!=='');
   if(fullyChecked)completed++;else pending++;
@@ -1289,7 +1290,7 @@ main{
 <style>
 /* V65: slightly narrower inner gutters, clearer type, and a reliable visible tick. */
 .saved-checklist-table .saved-item-row{
-  width:calc(100% - 24px)!important;
+  width:calc(100% - 12px)!important;
   padding-left:10px!important;
   padding-right:10px!important;
 }
@@ -1839,5 +1840,67 @@ header.review-fixed-header{
 }
 .saved-checklist-footer{
   z-index:20!important;
+}
+</style>
+
+<style>
+/* V85: place the checklist total summary at the end of Review, immediately above the back arrow. */
+#savedChecklistPage > #checklistSummary{
+  width:calc(100% - 24px)!important;
+  max-width:760px!important;
+  margin:2px auto 0!important;
+  padding:13px 14px!important;
+}
+#savedChecklistPage > .saved-back-row{
+  margin-top:0!important;
+}
+</style>
+
+<style>
+/* V86: tighten the gap below the Review table and reduce the two scrolling tips on phones. */
+#savedChecklistPage > #checklistSummary{
+  margin-top:2px!important;
+}
+@media (max-width:600px){
+  .notice .tip-row,
+  .notice .tip-copy,
+  .notice .tip-track{
+    font-size:8px!important;
+    line-height:1.25!important;
+  }
+}
+</style>
+
+<style>
+/* V87: align the Review summary edges with the checklist table and reduce the gap. */
+#savedChecklistPage > #checklistSummary{
+  width:calc(100% - 12px)!important;
+  margin:2px auto 0!important;
+  box-sizing:border-box!important;
+}
+</style>
+
+<style>
+/* V88: bring the Review summary directly beneath the table and remove its card frame. */
+#savedChecklistPage > .saved-checklist-content{
+  padding-bottom:0!important;
+}
+#savedChecklistPage > #checklistSummary{
+  width:calc(100% - 12px)!important;
+  max-width:760px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  box-sizing:border-box!important;
+}
+</style>
+
+<style>
+/* V89: match the whitespace above the Review back arrow with the gap below the table. */
+#savedChecklistPage > #checklistSummary{
+  margin-top:22px!important;
 }
 </style>
