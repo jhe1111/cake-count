@@ -9,7 +9,7 @@
 :root{--bg:#f6f1e8;--paper:#fffdfa;--ink:#302a24;--muted:#82786d;--line:#e8dfd3;--brown:#5a4030;--green:#356b4d;--greenbg:#e7f1e9;--orange:#a7652d;--orangebg:#fbefdf;--blue:#496d88;--bluebg:#eaf1f6;--red:#a34e45}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{width:min(100%,760px);margin:auto;padding:14px 12px calc(100px + env(safe-area-inset-bottom))}
+main{width:min(100%,760px);margin:auto;padding:14px 12px calc(1200px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:35;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -12px 0;padding:4px 14px;min-height:42px;background:rgba(248,245,239,.78);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);box-shadow:0 4px 16px #30251d18;border-bottom:1px solid #ffffff70}
 .header-tools{display:flex;align-items:center;gap:7px}
 #language{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 6px;color:var(--ink);font-size:12px;max-width:94px}
@@ -33,6 +33,12 @@ input[type=date]{border:1px solid var(--line);border-radius:10px;background:#fff
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 13px}
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:10px 13px}
 .stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:22px}
+.category-progress{position:fixed;top:var(--category-nav-top,110px);left:0;right:0;width:100%;box-sizing:border-box;z-index:34;display:flex;align-items:center;justify-content:stretch;gap:7px;overflow-x:auto;white-space:nowrap;margin:0;padding:5px 12px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;scrollbar-width:none}
+.category-progress::-webkit-scrollbar{display:none}
+.category-progress-spacer{height:38px;margin-bottom:10px}
+.category-progress a{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;padding:5px 4px;border:1px solid #d9d0c4;border-radius:999px;background:#fffdfa;color:#75695d;text-decoration:none;font-size:10px;line-height:1.2;font-weight:750;box-shadow:0 1px 3px rgba(42,32,22,.12);transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+.category-progress a.active{background:#24583b;border-color:#24583b;color:#fff;box-shadow:0 1px 4px rgba(20,55,35,.2)}
+.cake-group{scroll-margin-top:calc(var(--category-nav-top,110px) + 42px)}
 .cards{display:grid;gap:14px}.cake-group{display:block;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
 .category-toggle{list-style:none;cursor:pointer;padding:10px 12px;background:#eee5d9;position:relative;padding-right:38px}
 .category-toggle::-webkit-details-marker{display:none}
@@ -50,6 +56,7 @@ input[type=date]{border:1px solid var(--line);border-radius:10px;background:#fff
 .checklist-summary{display:flex;flex-direction:column;align-items:center;gap:5px}.checklist-summary .summary-number{font-size:32px;line-height:1;font-weight:950;color:var(--brown);letter-spacing:-1px}.checklist-summary .summary-label{font-size:13px;font-weight:800}.checklist-summary .summary-warning{font-size:12px;font-weight:650}
 .category-cakes{display:grid;gap:9px;padding:9px}
 .cake{background:var(--paper);border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #47332208}
+.cake.is-browsing{outline:2px solid #CCFF00;outline-offset:-2px}
 .cakehead{display:flex;align-items:center;gap:9px;padding:10px 12px;background:#eee5d9;border-bottom:1px solid var(--line)}
 .emoji{width:34px;height:34px;border-radius:10px;background:#fffaf3;display:grid;place-items:center;font-size:20px}
 .cake-name-wrap{display:flex;align-items:center;flex:1;min-width:0}.cakename{font-size:16px;font-weight:850}.cake-check-items{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto;text-align:right;font-size:9px;line-height:1.25;font-weight:600;color:#9b9288;letter-spacing:.1px;min-width:0}.check-items-list{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.check-items-title{color:#a59a8e;font-weight:700}.check-items-list{display:flex;flex-direction:column;gap:2px}.mini-check-item{display:flex;align-items:center;gap:5px;white-space:nowrap}.mini-check{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;cursor:pointer}.mini-check input{position:absolute;opacity:0;width:1px;height:1px}.mini-check i{display:block;width:10px;height:10px;border:1px solid #b7aa9a;border-radius:3px;background:#fffaf4}.mini-check input:checked+i{background:#78916d;border-color:#78916d}.mini-check input:checked+i:after{content:"✓";display:block;color:white;font-size:8px;line-height:9px;text-align:center;font-style:normal}
@@ -118,11 +125,82 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   .notice .notice-toggle{font-size:12px!important}
 }
 
+
+.footer-reminder{margin:20px 4px 14px;text-align:center;color:var(--muted);font-size:12px;line-height:1.8;font-weight:650}
+.footer-reminder-action{display:inline-block;vertical-align:baseline;padding:2px 8px;border-radius:7px;background:#f3df91;color:#24583b;font-size:11px;line-height:1.5;font-weight:850}
+
+/* V135: compact fixed bottom statistics strip */
+.floating-stats{padding:4px!important;gap:6px!important}
+.floating-stats .stat{padding:3px 6px!important;gap:4px!important}
+.floating-stats .stat small{font-size:10px!important}
+.floating-stats .stat strong{font-size:15px!important}
+
+/* V150: increase vertical spacing between category groups */
+#cards .cake-group + .cake-group {
+  margin-top: 40px !important;
+}
+
+/* V151: rename English and Japanese Review labels to Summary */
+/* V152: browsing highlight is thicker and bright yellow */
+/* V153: fluorescent yellow browsing highlight */
+
+/* V166: slim transparent full-width circular numeric keypad */
+#cakeNumericKeypad{
+  position:fixed; left:10px; right:10px;
+  bottom:calc(76px + env(safe-area-inset-bottom));
+  z-index:90; width:auto; padding:0;
+  display:none; grid-template-columns:repeat(7,minmax(0,1fr));
+  grid-template-rows:repeat(4,42px); column-gap:2px; row-gap:10px;
+  align-items:center; justify-items:center;
+  border:0; background:transparent; box-shadow:none;
+}
+#cakeNumericKeypad.is-open{display:grid}
+#cakeNumericKeypad .keypad-side,
+#cakeNumericKeypad .keypad-number-grid{display:contents}
+#cakeNumericKeypad button{
+  width:min(100%,42px); justify-self:center; align-self:center;
+  aspect-ratio:1/1; min-width:0; min-height:0; padding:0;
+  border:1px solid rgba(255,255,255,.52); border-radius:50%;
+  background:rgba(223,241,227,.48); color:#24583b;
+  box-shadow:0 3px 8px rgba(36,88,59,.14),inset 0 1px 2px rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  font-size:clamp(13px,3.8vw,17px); font-weight:800;
+  touch-action:manipulation; transition:background-color .08s,color .08s,box-shadow .08s;
+}
+#cakeNumericKeypad button:active,
+#cakeNumericKeypad button.is-pressed{
+  background:rgba(36,88,59,.92); color:#fff;
+  box-shadow:0 4px 11px rgba(20,55,36,.28),inset 0 1px 2px rgba(255,255,255,.2);
+}
+/* Seven-column keypad: side controls in columns 1/7; clear and DEL in 2/6. */
+#cakeNumericKeypad [data-key="decrement"]{grid-column:1;grid-row:3;font-size:24px}
+#cakeNumericKeypad [data-key="increment"]{grid-column:7;grid-row:3;font-size:24px}
+#cakeNumericKeypad [data-key="clear"]{grid-column:2;grid-row:4;width:min(100%,42px);font-size:clamp(10px,2.8vw,13px);background:rgba(255,220,220,.62);border-color:rgba(255,255,255,.62)}
+#cakeNumericKeypad [data-key="delete"]{grid-column:6;grid-row:4;width:min(100%,42px);font-size:clamp(10px,2.8vw,13px);background:rgba(255,220,220,.62);border-color:rgba(255,255,255,.62)}
+#cakeNumericKeypad .keypad-number-grid button:nth-child(1){grid-column:3;grid-row:1}
+#cakeNumericKeypad .keypad-number-grid button:nth-child(2){grid-column:4;grid-row:1}
+#cakeNumericKeypad .keypad-number-grid button:nth-child(3){grid-column:5;grid-row:1}
+#cakeNumericKeypad .keypad-number-grid button:nth-child(4){grid-column:3;grid-row:2}
+#cakeNumericKeypad .keypad-number-grid button:nth-child(5){grid-column:4;grid-row:2}
+#cakeNumericKeypad .keypad-number-grid button:nth-child(6){grid-column:5;grid-row:2}
+#cakeNumericKeypad .keypad-number-grid button:nth-child(7){grid-column:3;grid-row:3}
+#cakeNumericKeypad .keypad-number-grid button:nth-child(8){grid-column:4;grid-row:3}
+#cakeNumericKeypad .keypad-number-grid button:nth-child(9){grid-column:5;grid-row:3}
+#cakeNumericKeypad .keypad-number-grid button:nth-child(10){grid-column:4;grid-row:4}
+@media(max-width:420px){
+  #cakeNumericKeypad{column-gap:1px;row-gap:10px;grid-template-rows:repeat(4,42px)}
+}
+@media(max-height:650px){
+  #cakeNumericKeypad{bottom:calc(70px + env(safe-area-inset-bottom));row-gap:7px;grid-template-rows:repeat(4,38px)}
+  #cakeNumericKeypad button{font-size:13px}
+  #cakeNumericKeypad [data-key="decrement"],
+  #cakeNumericKeypad [data-key="increment"]{font-size:21px}
+}
 </style>
 </head>
 <body>
 <main>
-<header><div class="brand">Let&#39;sCakeCount!</div><div class="header-tools"><select id="language"><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select><label class="datebox" aria-label="选择盘点日期"><span aria-hidden="true">📅</span><span id="dateLabel" hidden>盘点日期</span><input id="date" type="date" aria-label="选择盘点日期"></label></div></header>
+<header><div class="brand">Cake Count!</div><div class="header-tools"><select id="language"><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select><label class="datebox" aria-label="选择盘点日期"><span aria-hidden="true">📅</span><span id="dateLabel" hidden>盘点日期</span><input id="date" type="date" aria-label="选择盘点日期"></label></div></header>
 <section class="notice" id="notice">
 <button type="button" class="notice-toggle" id="noticeToggle" aria-expanded="true" aria-label="收起或展开提示">⌃</button>
 <h1 class="date-announcement"><span class="announcement-icon" aria-hidden="true">🎺</span><span class="announcement-window"><span class="announcement-track"><span class="announcement-copy"><span id="todayLine">今天是……</span> <strong id="tomorrowLine" class="delivery-status">明天是……</strong></span><span class="announcement-copy" id="announcementClone" aria-hidden="true">今天是…… 明天是……</span></span></span></h1>
@@ -132,7 +210,10 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
  <div class="tip-row"><span class="tip-icon" id="freezeIcon">🧊</span><span class="tip-window"><span class="tip-track"><span class="tip-copy" id="freezeTip">冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！</span><span class="tip-copy" id="freezeTipClone" aria-hidden="true">冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！</span></span></span></div>
 </div>
 </section>
+<nav class="category-progress" id="categoryProgress" aria-label="蛋糕分类导航"></nav>
+<div class="category-progress-spacer" id="categoryProgressSpacer" aria-hidden="true"></div>
 <section class="cards" id="cards"></section>
+<div class="footer-reminder" id="footerReminder"></div>
 <div class="bottom"><button id="reset" type="button"><span class="reset-icon" aria-hidden="true">↻</span><span id="resetLabel">重置</span></button><section class="stats floating-stats" aria-label="盘点进度">
 <div class="stat"><small id="pendingLabel">待数</small><strong id="pending">0</strong></div>
 <div class="stat"><small id="completedLabel">已数</small><strong id="completed">0</strong></div>
@@ -142,9 +223,9 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 
 <div id="savedChecklistPage" class="saved-checklist-page" hidden>
  <div class="review-sticky-stack">
- <header class="review-fixed-header"><div class="brand">Let&#39;sCakeCount!</div><div class="header-tools"><select id="reviewLanguage" aria-label="Language"><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select></div></header>
+ <header class="review-fixed-header"><div class="brand">Cake Count!</div><div class="header-tools"><select id="reviewLanguage" aria-label="Language"><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select></div></header>
  <div class="saved-checklist-top">
-  <div class="saved-checklist-heading"><strong id="savedTitle">Review Cake Count</strong><small id="savedDate"></small></div>
+  <div class="saved-checklist-heading"><strong id="savedTitle">Summary</strong><small id="savedDate"></small></div>
  </div>
  <div class="saved-instruction-row"><small id="savedInstruction">请在填写完毕 check list 后打勾。</small></div>
  </div>
@@ -193,13 +274,13 @@ let allData={},data={};
 const translations = {
 zh:{date:'盘点日期',pending:'待数',completed:'已数',today:(m,d,w)=>`今天是${m}月${d}日，${w}。`,tomorrow:(w,y)=>`明天是${w}，${y?'是配送日！':'不是配送日！'}`,deliveryRule:'配送日规则：蛋糕最初数量少于 5 个时（周六少于 10 个时），需要解冻一盒（5 个）。',normalRule:'非配送日规则：按照 Cake Sheet 上明日所需的数量解冻。',
 defrostTip:'🧡 解冻蛋糕时，请将蛋糕放在盘子上，并记得在盘子上贴上今天的日期贴纸！',
-freezeTip:'🧊 冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！',opening:'19:00 清点',closingGroup:'闭店前清点',upper:'上冰箱',lower:'下冰箱',needed:'Needed',waiting:'填写最初数量后显示',none:'无需操作',closing:'上冰箱',exp:'EXP',frozen:'Frozen',fresh:'当前fresh cake数量',target:'目标数量',actualDefrost:'实际解冻',actualFreeze:'实际冷冻量',fill:'填写数量',reset:'重置',save:'总结',saved:'盘点已保存',resetDone:'当天已重置',fillFirst:'请先填写最初数量',saveError:'保存失败：浏览器存储空间可能不足',check:'标记已完成'},
+freezeTip:'🧊 冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！',opening:'19:00 清点',closingGroup:'闭店前清点',upper:'上冰箱',lower:'下冰箱',needed:'Needed',waiting:'填写最初数量后显示',none:'无需操作',closing:'上冰箱',exp:'EXP',frozen:'Frozen',fresh:'当前fresh cake数量',target:'目标数量',actualDefrost:'实际解冻',actualFreeze:'实际冷冻量',fill:'填写数量',reset:'重置',save:'总结',saved:'盘点已保存',resetDone:'当天已重置',fillFirst:'请先填写最初数量',saveError:'保存失败：浏览器存储空间可能不足',check:'标记已完成',footerReminder:'正确地数完所有蛋糕了吗？<br>点击 <span class="footer-reminder-action">总结</span> 查看每种蛋糕新鲜和冷冻的数量哦'},
 ja:{date:'棚卸日',pending:'未カウント',completed:'カウント済み',today:(m,d,w)=>`今日は${m}月${d}日、${w}です。`,tomorrow:(w,y)=>`明日は${w}、${y?'納品日です！':'納品日ではありません！'}`,deliveryRule:'納品日ルール：最初の数量が5個未満の場合（土曜日は10個未満の場合）、1箱（5個）解凍します。',normalRule:'通常日ルール：Cake Sheetの翌日に必要な数量に合わせて解凍します。',
 defrostTip:'🧡 ケーキを解凍するときはお皿に置き、お皿に今日の日付シールを貼ってください！',
-freezeTip:'🧊 ケーキを冷凍するときは保存容器に入れ、日付シールと消費期限を記入してください！',opening:'19:00に棚卸',closingGroup:'閉店前に棚卸',upper:'上段冷蔵庫',lower:'下段冷蔵庫',needed:'必要作業',waiting:'最初の数量を入力すると表示',none:'作業なし',closing:'上段冷蔵庫',exp:'EXP',frozen:'Frozen',fresh:'現在のフレッシュケーキ数',target:'目標数量',actualDefrost:'実際の解凍',actualFreeze:'実際の冷凍数',fill:'数量を入力',reset:'リセット',save:'レビュー',saved:'棚卸を保存しました',resetDone:'当日分をリセットしました',fillFirst:'最初の数量を入力してください',saveError:'保存できませんでした',check:'完了としてマーク'},
+freezeTip:'🧊 ケーキを冷凍するときは保存容器に入れ、日付シールと消費期限を記入してください！',opening:'19:00に棚卸',closingGroup:'閉店前に棚卸',upper:'上段冷蔵庫',lower:'下段冷蔵庫',needed:'必要作業',waiting:'最初の数量を入力すると表示',none:'作業なし',closing:'上段冷蔵庫',exp:'EXP',frozen:'Frozen',fresh:'現在のフレッシュケーキ数',target:'目標数量',actualDefrost:'実際の解凍',actualFreeze:'実際の冷凍数',fill:'数量を入力',reset:'リセット',save:'まとめ',saved:'棚卸を保存しました',resetDone:'当日分をリセットしました',fillFirst:'最初の数量を入力してください',saveError:'保存できませんでした',check:'完了としてマーク',footerReminder:'すべてのケーキを正しく数え終わりましたか？<br><span class="footer-reminder-action">まとめ</span>をタップして、各ケーキのフレッシュ数と冷凍数を確認しましょう'},
 en:{date:'Stock date',pending:'To count',completed:'Counted',opening:'19:00 Count',closingGroup:'Before Closing Count',today:(m,d,w)=>`Today is ${w}, ${m}/${d}.`,tomorrow:(w,y)=>`Tomorrow is ${w} — ${y?'Delivery day!':'Not a delivery day!'}`,deliveryRule:'Delivery-day rule: defrost one box (5 pcs) when the opening quantity is below 5 (below 10 on Saturdays).',normalRule:'Non-delivery-day rule: defrost according to tomorrow’s required quantity on the Cake Sheet.',
 defrostTip:'🧡 When defrosting, place the cake on a plate and remember to attach today’s date label to the plate!',
-freezeTip:'🧊 When freezing, place the cake in a food container and attach a date label showing its expiry date!',upper:'Upper fridge',lower:'Lower fridge',needed:'Needed',waiting:'Enter opening quantity to see',none:'No action needed',closing:'Upper fridge',exp:'EXP',frozen:'Frozen',fresh:'Current fresh cake quantity',target:'Target',actualDefrost:'Actual defrost',actualFreeze:'Actual freeze qty',fill:'Enter qty',reset:'Reset',save:'Review',saved:'Count saved',resetDone:'Today has been reset',fillFirst:'Please enter the opening quantity first',saveError:'Could not save data',check:'Mark as completed'}
+freezeTip:'🧊 When freezing, place the cake in a food container and attach a date label showing its expiry date!',upper:'Upper fridge',lower:'Lower fridge',needed:'Needed',waiting:'Enter opening quantity to see',none:'No action needed',closing:'Upper fridge',exp:'EXP',frozen:'Frozen',fresh:'Current fresh cake quantity',target:'Target',actualDefrost:'Actual defrost',actualFreeze:'Actual freeze qty',fill:'Enter qty',reset:'Reset',save:'Summary',saved:'Count saved',resetDone:'Today has been reset',fillFirst:'Please enter the opening quantity first',saveError:'Could not save data',check:'Mark as completed',footerReminder:'Have you counted all the cakes correctly?<br>Tap <span class="footer-reminder-action">Summary</span> to see the fresh and frozen quantities for each cake'}
 };
 let language='zh';
 function tr(k){return translations[language][k]??translations.zh[k]??k}
@@ -209,6 +290,7 @@ function applyLanguage(){
  $('language').value=language;$('dateLabel').textContent=tr('date');
  $('pendingLabel').textContent=tr('pending');$('completedLabel').textContent=tr('completed');
  $('resetLabel').textContent=tr('reset');$('save').textContent=tr('save');
+ const footerReminder=document.getElementById('footerReminder');if(footerReminder)footerReminder.innerHTML=tr('footerReminder');
  document.title=language==='zh'?'CakeCount · 每日蛋糕盘点':language==='ja'?'CakeCount · 毎日のケーキ棚卸':'CakeCount · Daily Cake Count';
  render();
 }
@@ -251,7 +333,7 @@ function recommendation(n){
  return {type:'',qty:0};
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function numInput(n,k,label,placeholder=''){const v=data[n][k]??'';return `<div class="field"><label>${label}</label><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="${placeholder}" value="${esc(v)}" data-cake="${esc(n)}" data-field="${k}"></div>`}
+function numInput(n,k,label,placeholder=''){const v=data[n][k]??'';return `<div class="field"><label>${label}</label><input class="qty" type="text" min="0" step="1" inputmode="numeric" placeholder="${placeholder}" value="${esc(v)}" data-cake="${esc(n)}" data-field="${k}" inputmode="none" readonly></div>`}
 function miniCheckItem(n,item,x,index=0){
  return `<span class="mini-check-item"><span><span class="mini-check-number">${index===0?"①":"②"}</span> ${item} ${esc(n)}</span></span>`;
 }
@@ -277,6 +359,7 @@ function render(){
   ['Seasonal','seasonal',['Matcha Bûche de Noël']]
  ];
  const keyForCake=n=>categoryGroups.find(g=>g[2].includes(n))?.[1]||'';
+ $('categoryProgress').innerHTML=categoryGroups.map(([group,key])=>`<a href="#category-${key}" data-category="${key}">${group}</a>`).join('');
  const requiredFieldsForCake=n=>['upper','exp','lower','closeFresh',...(['daily','noncream'].includes(keyForCake(n))?['frozen']:[])];
  const cakeIsComplete=n=>requiredFieldsForCake(n).every(k=>String(data[n]?.[k]??'').trim()!=='');
  const updateCakeCountStats=()=>{
@@ -290,23 +373,23 @@ function render(){
   en:{daily:'Frozen stock is available.<br>Defrost the quantity required for today according to the Daily Defrost Sheet.',noncream:'Frozen stock is available.<br>Defrost or freeze according to tomorrow’s required quantities on the Cake Delivery Sheet.',cream:'No frozen stock.<br>No defrosting or freezing is required.'}
  };
 
- $('cards').innerHTML=categoryGroups.map(([group,key,names])=>`<details class="cake-group" open><summary class="category-toggle"><span class="category-title"><span class="category-name">${group}</span><span class="category-meta"><span class="category-count"><strong>${names.length}</strong> cakes</span><span class="category-separator">•</span><span class="category-items"><strong>${names.length * (['daily','noncream'].includes(key)?2:1)}</strong> checklist items</span></span></span>${categoryNotes[language][key]?`<small class="category-description">${categoryNotes[language][key]}</small>`:''}</summary><div class="category-cakes">${cakes.filter(([name])=>names.includes(name)).map(([n,emoji])=>{
+ $('cards').innerHTML=categoryGroups.map(([group,key,names])=>`<details class="cake-group" id="category-${key}" open><summary class="category-toggle"><span class="category-title"><span class="category-name">${group}</span><span class="category-meta"><span class="category-count"><strong>${names.length}</strong> cakes</span><span class="category-separator">•</span><span class="category-items"><strong>${names.length * (['daily','noncream'].includes(key)?2:1)}</strong> checklist items</span></span></span>${categoryNotes[language][key]?`<small class="category-description">${categoryNotes[language][key]}</small>`:''}</summary><div class="category-cakes">${cakes.filter(([name])=>names.includes(name)).map(([n,emoji])=>{
   const x=data[n],r=recommendation(n),fresh=currentFresh(n),frozen=currentFrozen(n);
   const fullyChecked=cakeIsComplete(n);
   if(fullyChecked)completed++;else pending++;
   const actionType=x.done?x.actionType:r.type,actionQty=x.done?x.actionQty:r.qty;
   const need=r.waiting?`<span class="none">${tr('waiting')}</span>`:r.qty?`<div class="action ${actionType==='Freeze'?'freeze':'defrost'}"><span class="action-copy">${actionType==='Defrost'?'':'❄️'} ${actionType} <strong>${actionQty}</strong> <small>pc</small></span><input type="checkbox" aria-label="${esc(n)} ${tr('check')}" data-done="${esc(n)}" ${x.done?'checked':''}></div>`:`<span class="none">${tr('none')}</span>`;
-  const actualEntry=x.done&&r.qty&&n!=='Daifuku'&&n!=='Sakuramochi'?`<div class="actual-entry-row"><label class="actual-entry">${actionType==='Defrost'?tr('actualDefrost'):tr('actualFreeze')} <input class="qty actual-qty" type="number" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(x.actualQty??'')}" data-cake="${esc(n)}" data-field="actualQty"></label></div>`:'';
+  const actualEntry=x.done&&r.qty&&n!=='Daifuku'&&n!=='Sakuramochi'?`<div class="actual-entry-row"><label class="actual-entry">${actionType==='Defrost'?tr('actualDefrost'):tr('actualFreeze')} <input class="qty actual-qty" type="text" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(x.actualQty??'')}" data-cake="${esc(n)}" data-field="actualQty" inputmode="none" readonly></label></div>`:'';
   const target=cakeSheet[n]?.[di];
   return `<article class="cake"><div class="cakehead"><div class="emoji">${emoji}</div><div class="cake-name-wrap"><div class="cakename">${esc(n)}</div></div><div class="cake-check-items"><span class="check-items-title">Check list items</span><div class="check-items-list">${(['daily','noncream'].includes(keyForCake(n)))?['Fresh','FR'].map((item,i)=>miniCheckItem(n,item,x,i)).join(''):miniCheckItem(n,'Fresh',x,0)}</div></div></div>
    <div class="fields">
     <div class="group-heading">${tr('opening')}</div>
-    <div class="field opening-field upper-fridge-field"><label>${tr("upper")}</label><div class="sub-fields"><div class="sub-field fresh-sub-field"><small>Fresh</small><input class="qty" type="number" min="0" step="1" inputmode="numeric" value="${esc(x.upper)}" data-cake="${esc(n)}" data-field="upper"></div><div class="sub-field exp-sub-field"><small>EXP</small><input class="qty" type="number" min="0" step="1" inputmode="numeric" value="${esc(x.exp)}" data-cake="${esc(n)}" data-field="exp"></div></div></div>
-    <div class="field opening-field lower-fridge-field"><label>${tr("lower")}</label><div class="sub-fields"><div class="sub-field fresh-sub-field"><small>Fresh</small><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(x.lower)}" data-cake="${esc(n)}" data-field="lower"></div></div></div>
+    <div class="field opening-field upper-fridge-field"><label>${tr("upper")}</label><div class="sub-fields"><div class="sub-field fresh-sub-field"><small>Fresh</small><input class="qty" type="text" min="0" step="1" inputmode="numeric" value="${esc(x.upper)}" data-cake="${esc(n)}" data-field="upper" inputmode="none" readonly></div><div class="sub-field exp-sub-field"><small>EXP</small><input class="qty" type="text" min="0" step="1" inputmode="numeric" value="${esc(x.exp)}" data-cake="${esc(n)}" data-field="exp" inputmode="none" readonly></div></div></div>
+    <div class="field opening-field lower-fridge-field"><label>${tr("lower")}</label><div class="sub-fields"><div class="sub-field fresh-sub-field"><small>Fresh</small><input class="qty" type="text" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(x.lower)}" data-cake="${esc(n)}" data-field="lower" inputmode="none" readonly></div></div></div>
     ${(['cream','seasonal'].includes(keyForCake(n)))?'':`<div class="needed"><span class="needed-title">${tr('needed')}</span>${need}</div>${actualEntry}`}
     <div class="group-heading">${tr('closingGroup')}</div>
-    <div class="field closing-field ${(['cream','seasonal'].includes(keyForCake(n)))?'full-row-field':''}"><label>${tr("closing")}</label><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(x.closeFresh)}" data-cake="${esc(n)}" data-field="closeFresh"></div>
-    ${(['cream','seasonal'].includes(keyForCake(n)))?'':`<div class="field frozen-field"><label>${tr('frozen')}</label><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(frozen)}" data-cake="${esc(n)}" data-field="frozen"></div>`}
+    <div class="field closing-field ${(['cream','seasonal'].includes(keyForCake(n)))?'full-row-field':''}"><label>${tr("closing")}</label><input class="qty" type="text" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(x.closeFresh)}" data-cake="${esc(n)}" data-field="closeFresh" inputmode="none" readonly></div>
+    ${(['cream','seasonal'].includes(keyForCake(n)))?'':`<div class="field frozen-field"><label>${tr('frozen')}</label><input class="qty" type="text" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(frozen)}" data-cake="${esc(n)}" data-field="frozen" inputmode="none" readonly></div>`}
     <div class="field current-summary"><label>${tr("fresh")}</label><div class="current-line"><div class="live fresh ${fresh===null||target===undefined?'fresh-below':fresh>target+5?'fresh-over':fresh>=target?'fresh-match':'fresh-below'}">${fresh===null?0:fresh}</div>${!['Daifuku','Sakuramochi'].includes(n)&&target!==undefined?`<span class="target-small"><span>${tr("target")}</span><strong class="target-number">${target}</strong></span>`:''}</div></div>
    </div></article>`;
  }).join('')}</div></details>`).join('');
@@ -351,7 +434,7 @@ function showSavedChecklist(){
  }
  const labels={
   zh:{title:'今日蛋糕盘点检查',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'正确无误地填写完一项 check list 后，请在它后面打勾。',pending:'待填写',completed:'已填写',expired:'Expired',cake:'蛋糕',exp:'EXP',none:'None'},
-  ja:{title:'本日のケーキ数を確認',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'チェックリストを正しく記入したら、その項目の後ろにチェックを入れてください。',pending:'未記入',completed:'記入済み',expired:'Expired',cake:'ケーキ',exp:'EXP',none:'なし'},
+  ja:{title:'本日のケーキ数まとめ',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'チェックリストを正しく記入したら、その項目の後ろにチェックを入れてください。',pending:'未記入',completed:'記入済み',expired:'Expired',cake:'ケーキ',exp:'EXP',none:'なし'},
   en:{title:'Review Today\'s Cake Count',item:'Checklist Items',qty:'Quantity',fresh:'Fresh',fr:'FR',instruction:'After completing each checklist item accurately, tick the box beside it.',pending:'To fill in',completed:'Filled in',expired:'Expired',cake:'Cake',exp:'EXP',none:'None'}
  }[language]||{};
  $('savedTitle').textContent=labels.title;$('savedInstruction').textContent=labels.instruction;
@@ -517,6 +600,80 @@ try{language=localStorage.getItem('cakecount_language')||'zh'}catch(e){}loadDate
 }
 .summary-warning{line-height:1.65!important}
 </style>
+
+
+<style id="v142-unified-footer-horizontal-spacing">
+/* V142: both page footers use 10px screen insets and a 10px gap around the flexible center. */
+main .bottom,
+.saved-checklist-footer{
+  left:10px!important;
+  right:10px!important;
+  width:auto!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+  grid-template-columns:auto minmax(0,1fr) auto!important;
+  column-gap:10px!important;
+}
+main .bottom{
+  padding-left:0!important;
+  padding-right:0!important;
+}
+.saved-checklist-footer{
+  padding-left:0!important;
+  padding-right:0!important;
+}
+main .bottom > #reset{grid-column:1!important}
+main .bottom > .floating-stats{
+  grid-column:2!important;
+  width:100%!important;
+  min-width:0!important;
+}
+main .bottom > #save{grid-column:3!important}
+.saved-checklist-footer > .review-back{grid-column:1!important}
+.saved-checklist-footer > .review-footer-stats{
+  grid-column:2!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.saved-checklist-footer > .review-reset{grid-column:3!important}
+</style>
+
+
+<style id="v143-home-summary-button-right-inset">
+/* V143: keep the Home Summary button fully inside the footer's 10px right inset. */
+main .bottom > #save{
+  justify-self:end!important;
+  margin-right:0!important;
+  right:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+</style>
+
+
+<div id="cakeNumericKeypad" aria-label="Numeric keypad">
+  <div class="keypad-side keypad-side-left">
+    <button type="button" class="keypad-adjust" data-key="decrement" aria-label="Decrease">−</button>
+    <button type="button" class="keypad-clear" data-key="clear">清空</button>
+  </div>
+  <div class="keypad-number-grid">
+    <button type="button" data-key="1">1</button>
+    <button type="button" data-key="2">2</button>
+    <button type="button" data-key="3">3</button>
+    <button type="button" data-key="4">4</button>
+    <button type="button" data-key="5">5</button>
+    <button type="button" data-key="6">6</button>
+    <button type="button" data-key="7">7</button>
+    <button type="button" data-key="8">8</button>
+    <button type="button" data-key="9">9</button>
+    <button type="button" data-key="0">0</button>
+  </div>
+  <div class="keypad-side keypad-side-right">
+    <button type="button" class="keypad-adjust" data-key="increment" aria-label="Increase">＋</button>
+    <button type="button" class="keypad-delete" data-key="delete">DEL</button>
+  </div>
+</div>
 
 </body>
 
@@ -1218,6 +1375,110 @@ main{
  if('ResizeObserver' in window)new ResizeObserver(update).observe(notice);
  window.addEventListener('resize',update,{passive:true});
 })();
+
+function updateCategoryProgress(){
+ const header=document.querySelector('header'),notice=document.getElementById('notice'),nav=document.getElementById('categoryProgress');
+ if(!header||!notice||!nav)return;
+ const top=Math.ceil(header.getBoundingClientRect().height+notice.getBoundingClientRect().height);
+ document.documentElement.style.setProperty('--category-nav-top',top+'px');
+ const navHeight=Math.ceil(nav.getBoundingClientRect().height);
+ const spacer=document.getElementById('categoryProgressSpacer');
+ if(spacer)spacer.style.height=navHeight+'px';
+ const marker=top+navHeight+200;
+ const cakeCards=[...document.querySelectorAll('#cards .cake')];
+ let activeCake=null;
+ for(const card of cakeCards){
+  const rect=card.getBoundingClientRect();
+  if(rect.top<=marker)activeCake=card;
+  else if(!activeCake){activeCake=card;break;}
+  else break;
+ }
+ cakeCards.forEach(card=>card.classList.toggle('is-browsing',card===activeCake));
+ const groups=[...document.querySelectorAll('.cake-group[id]')];
+ let current=groups[0]?.id||'';
+ for(const group of groups){if(group.getBoundingClientRect().top<=marker)current=group.id;}
+ nav.querySelectorAll('a[data-category]').forEach(a=>{
+  const active=a.getAttribute('href')==='#'+current;
+  a.classList.toggle('active',active);
+  if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+ });
+}
+document.addEventListener('scroll',updateCategoryProgress,{passive:true});
+window.addEventListener('resize',updateCategoryProgress);
+if('ResizeObserver' in window){const noticeForNav=document.getElementById('notice');if(noticeForNav)new ResizeObserver(updateCategoryProgress).observe(noticeForNav);}
+document.getElementById('noticeToggle')?.addEventListener('click',()=>setTimeout(updateCategoryProgress,220));
+document.getElementById('categoryProgress')?.addEventListener('click',e=>{
+ const link=e.target.closest('a[data-category]');if(!link)return;
+ const target=document.getElementById('category-'+link.dataset.category);
+ if(target){
+  e.preventDefault();
+  // Expand a collapsed category before navigating so its full cake list is visible.
+  if(target.tagName==='DETAILS'&&!target.open)target.open=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   target.scrollIntoView({behavior:'smooth',block:'start'});
+   setTimeout(updateCategoryProgress,80);
+  }));
+ }
+});
+
+updateCategoryProgress();
+
+// V154: use an in-page keypad for quantity fields instead of the mobile OS keyboard.
+(()=>{
+ const panel=document.getElementById('cakeNumericKeypad');
+ if(!panel) return;
+ let active=null;
+ const hide=()=>{panel.classList.remove('is-open');active=null;};
+ const show=el=>{
+   if(!el || !el.matches('.qty[data-cake][data-field]')) return;
+   active=el; panel.classList.add('is-open');
+   const lang=document.getElementById('language')?.value||'zh';
+   const clearBtn=panel.querySelector('[data-key="clear"]');
+   if(clearBtn) clearBtn.textContent=({zh:'清空',ja:'クリア',en:'Clear'}[lang]||'Clear');
+   const cake=el.closest('.cake');
+   if(cake){
+     try{cake.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'});}catch(e){}
+     setTimeout(()=>{try{updateCategoryProgress();}catch(e){}},420);
+   }
+ };
+ document.getElementById('cards').addEventListener('focusin',e=>{
+   if(e.target.matches('.qty[data-cake][data-field]')) show(e.target);
+ });
+ document.getElementById('cards').addEventListener('click',e=>{
+   if(e.target.matches('.qty[data-cake][data-field]')) show(e.target);
+ });
+ document.getElementById('language')?.addEventListener('change',e=>{
+   const clearBtn=panel.querySelector('[data-key="clear"]');
+   if(clearBtn) clearBtn.textContent=({zh:'清空',ja:'クリア',en:'Clear'}[e.target.value]||'Clear');
+ });
+ panel.addEventListener('pointerdown',e=>e.preventDefault());
+ panel.addEventListener('click',e=>{
+   const btn=e.target.closest('button[data-key]');
+   if(!btn || !active) return;
+   const key=btn.dataset.key;
+   let value=String(active.value||'');
+   if(key==='delete') value=value.slice(0,-1);
+   else if(key==='clear') value='';
+   else if(key==='increment') value=String((Number(value)||0)+1);
+   else if(key==='decrement') value=String(Math.max(0,(Number(value)||0)-1));
+   else if(/^\d$/.test(key)) value+=key;
+   active.value=value;
+   btn.classList.add('is-pressed');
+   setTimeout(()=>btn.classList.remove('is-pressed'),140);
+   active.dispatchEvent(new Event('input',{bubbles:true}));
+   persist();
+ });
+ document.addEventListener('pointerdown',e=>{
+   if(panel.classList.contains('is-open') && !panel.contains(e.target) && !e.target.matches('.qty[data-cake][data-field]')){
+     hide();
+   }
+ });
+ document.addEventListener('keydown',e=>{
+   if(!active || !panel.classList.contains('is-open')) return;
+   if(e.key==='Escape'){hide();active.blur();}
+ });
+})();
+
 </script>
 
 <style>
@@ -3012,4 +3273,249 @@ main .bottom > #save,
  max-width:32px!important;
 }
 </style>
-<style id="v118-saturday-noncream-defrost-rule"></style>
+<style id="v118-saturday-noncream-defrost-rule">
+/* V137: reduce the height of both fixed bottom bars */
+main .bottom{
+  padding-top:4px!important;
+  padding-bottom:calc(4px + env(safe-area-inset-bottom))!important;
+}
+main .bottom > #reset,
+main .bottom > .floating-stats,
+main .bottom > #save{
+  height:36px!important;
+  min-height:36px!important;
+  max-height:36px!important;
+}
+main .bottom > #reset,
+main .bottom > #save{
+  padding-top:0!important;
+  padding-bottom:0!important;
+}
+main .bottom > .floating-stats{
+  padding-top:2px!important;
+  padding-bottom:2px!important;
+}
+main .bottom .floating-stats .stat{
+  padding-top:1px!important;
+  padding-bottom:1px!important;
+}
+.saved-checklist-footer{
+  padding-top:4px!important;
+  padding-bottom:calc(4px + env(safe-area-inset-bottom))!important;
+}
+.saved-checklist-footer > .review-footer-action,
+.saved-checklist-footer > .review-footer-stats{
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+}
+.saved-checklist-footer > .review-footer-action{
+  width:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+}
+.saved-checklist-footer > .review-footer-stats{
+  padding-top:2px!important;
+  padding-bottom:2px!important;
+}
+
+/* V138: tighten the highlighted Summary word and add breathing room above the reminder */
+.footer-reminder{
+  margin-top:40px!important;
+}
+.footer-reminder-action{
+  padding:1px 4px!important;
+  border-radius:5px!important;
+  line-height:1.35!important;
+}
+</style>
+
+
+<style id="v140-unified-footer-button-height-and-bottom-inset">
+/* V140: unify Home and Review footer controls and lift both bars 10px from screen bottom. */
+main .bottom,
+.saved-checklist-footer{
+  bottom:10px!important;
+}
+main .bottom > #reset,
+main .bottom > .floating-stats,
+main .bottom > #save,
+.saved-checklist-footer > .review-footer-action,
+.saved-checklist-footer > .review-footer-stats{
+  height:25px!important;
+  min-height:25px!important;
+  max-height:25px!important;
+}
+.saved-checklist-footer > .review-footer-action{
+  width:25px!important;
+  min-width:25px!important;
+  max-width:25px!important;
+}
+</style>
+
+
+<style id="v141-review-footer-down-10px">
+/* V141: move only the Review page fixed footer 10px lower. */
+.saved-checklist-footer{
+  bottom:0!important;
+}
+</style>
+
+<style id="v144-fix-footer-overflow">
+/* V144: override older width:100% footer rules so both edges stay 10px inside the viewport. */
+html body main .bottom{
+  position:fixed!important;
+  left:10px!important;
+  right:10px!important;
+  width:auto!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:max-content minmax(0,1fr) max-content!important;
+  column-gap:10px!important;
+}
+html body main .bottom > #reset{grid-column:1!important;justify-self:start!important;min-width:0!important}
+html body main .bottom > .floating-stats{grid-column:2!important;width:100%!important;min-width:0!important;max-width:none!important}
+html body main .bottom > #save{grid-column:3!important;justify-self:end!important;width:auto!important;min-width:0!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+html body .saved-checklist-footer{
+  left:10px!important;
+  right:10px!important;
+  width:auto!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+  grid-template-columns:max-content minmax(0,1fr) max-content!important;
+  column-gap:10px!important;
+}
+</style>
+
+<style id="v145-review-footer-up-5px">
+/* V145: move the Review page fixed footer upward by 5px without changing Home. */
+html body .saved-checklist-footer{
+  bottom:5px!important;
+}
+</style>
+
+<style id="v146-review-hide-scrollbar-and-footer-down-2px">
+/* V146: hide the Review page scrollbar while preserving scrolling; move its footer down 2px. */
+html body #savedChecklistPage{
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+html body #savedChecklistPage::-webkit-scrollbar{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+}
+html body #savedChecklistPage .saved-checklist-footer{
+  bottom:3px!important;
+}
+</style>
+
+<style id="v147-review-footer-exact-three-column-spacing">
+/* V147: Review footer has 10px viewport insets and 10px gaps on both sides of the center stats. */
+html body #savedChecklistPage .saved-checklist-footer{
+  left:10px!important;
+  right:10px!important;
+  width:auto!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:max-content minmax(0,1fr) max-content!important;
+  column-gap:10px!important;
+}
+html body #savedChecklistPage .saved-checklist-footer > .review-back{
+  grid-column:1!important;
+  justify-self:start!important;
+  width:auto!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  padding-left:8px!important;
+  padding-right:8px!important;
+}
+html body #savedChecklistPage .saved-checklist-footer > .review-footer-stats{
+  grid-column:2!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+html body #savedChecklistPage .saved-checklist-footer > .review-reset{
+  grid-column:3!important;
+  justify-self:end!important;
+  width:auto!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  padding-left:8px!important;
+  padding-right:8px!important;
+}
+</style>
+
+<style id="v148-footer-font-expired-shadow-and-reminder-spacing">
+/* V148: unify footer typography across Home and Review. */
+html body main .bottom > #reset,
+html body main .bottom > #save,
+html body main .bottom > .floating-stats,
+html body main .bottom > .floating-stats *,
+html body #savedChecklistPage .saved-checklist-footer > .review-footer-action,
+html body #savedChecklistPage .saved-checklist-footer > .review-footer-stats,
+html body #savedChecklistPage .saved-checklist-footer > .review-footer-stats *{
+  font-family:inherit!important;
+}
+html body main .bottom > #reset,
+html body main .bottom > #save,
+html body #savedChecklistPage .saved-checklist-footer > .review-footer-action{
+  font-size:12px!important;
+  font-weight:750!important;
+}
+html body main .bottom > .floating-stats small,
+html body #savedChecklistPage .saved-checklist-footer > .review-footer-stats small{
+  font-size:11px!important;
+  font-weight:700!important;
+}
+html body main .bottom > .floating-stats strong,
+html body #savedChecklistPage .saved-checklist-footer > .review-footer-stats strong{
+  font-size:16px!important;
+  font-weight:850!important;
+}
+/* Give Expired the same soft elevation as the checklist table above it. */
+html body #savedChecklistPage .expired-list,
+html body #savedChecklistPage .expired-table{
+  box-shadow:0 3px 12px rgba(71,51,34,.12)!important;
+}
+/* Two blank-line heights above the Home reminder. */
+html body main .footer-reminder{
+  margin-top:84px!important;
+}
+/* Two blank-line heights before and after the Review Wastage warning. */
+html body #savedChecklistPage .checklist-summary .summary-warning{
+  display:block!important;
+  margin-top:40px!important;
+  margin-bottom:40px!important;
+  line-height:1.65!important;
+}
+</style>
+
+<style id="v149-category-and-review-table-shadows">
+/* V149: add matching soft elevation to Home category panels and Review checklist table. */
+html body #cards .cake-group{
+  box-shadow:0 3px 12px rgba(71,51,34,.12)!important;
+}
+html body #savedChecklistPage .saved-checklist-table{
+  box-shadow:0 3px 12px rgba(71,51,34,.12)!important;
+}
+</style>
+
