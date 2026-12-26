@@ -191,13 +191,13 @@ const $=id=>document.getElementById(id);
 let allData={},data={};
 
 const translations = {
-zh:{date:'盘点日期',pending:'待数',completed:'已数',today:(m,d,w)=>`今天是${m}月${d}日，${w}。`,tomorrow:(w,y)=>`明天是${w}，${y?'是配送日！':'不是配送日！'}`,deliveryRule:'配送日规则：蛋糕最初数量少于等于 5，需要解冻一盒。',normalRule:'非配送日规则：按照 Cake Sheet 上明日所需的数量解冻。',
+zh:{date:'盘点日期',pending:'待数',completed:'已数',today:(m,d,w)=>`今天是${m}月${d}日，${w}。`,tomorrow:(w,y)=>`明天是${w}，${y?'是配送日！':'不是配送日！'}`,deliveryRule:'配送日规则：蛋糕最初数量少于 5 个时（周六少于 10 个时），需要解冻一盒（5 个）。',normalRule:'非配送日规则：按照 Cake Sheet 上明日所需的数量解冻。',
 defrostTip:'🧡 解冻蛋糕时，请将蛋糕放在盘子上，并记得在盘子上贴上今天的日期贴纸！',
 freezeTip:'🧊 冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！',opening:'19:00 清点',closingGroup:'闭店前清点',upper:'上冰箱',lower:'下冰箱',needed:'Needed',waiting:'填写最初数量后显示',none:'无需操作',closing:'上冰箱',exp:'EXP',frozen:'Frozen',fresh:'当前fresh cake数量',target:'目标数量',actualDefrost:'实际解冻',actualFreeze:'实际冷冻量',fill:'填写数量',reset:'重置',save:'总结',saved:'盘点已保存',resetDone:'当天已重置',fillFirst:'请先填写最初数量',saveError:'保存失败：浏览器存储空间可能不足',check:'标记已完成'},
-ja:{date:'棚卸日',pending:'未カウント',completed:'カウント済み',today:(m,d,w)=>`今日は${m}月${d}日、${w}です。`,tomorrow:(w,y)=>`明日は${w}、${y?'納品日です！':'納品日ではありません！'}`,deliveryRule:'納品日ルール：最初の数量が5個以下の場合、1箱解凍します。',normalRule:'通常日ルール：Cake Sheetの翌日に必要な数量に合わせて解凍します。',
+ja:{date:'棚卸日',pending:'未カウント',completed:'カウント済み',today:(m,d,w)=>`今日は${m}月${d}日、${w}です。`,tomorrow:(w,y)=>`明日は${w}、${y?'納品日です！':'納品日ではありません！'}`,deliveryRule:'納品日ルール：最初の数量が5個未満の場合（土曜日は10個未満の場合）、1箱（5個）解凍します。',normalRule:'通常日ルール：Cake Sheetの翌日に必要な数量に合わせて解凍します。',
 defrostTip:'🧡 ケーキを解凍するときはお皿に置き、お皿に今日の日付シールを貼ってください！',
 freezeTip:'🧊 ケーキを冷凍するときは保存容器に入れ、日付シールと消費期限を記入してください！',opening:'19:00に棚卸',closingGroup:'閉店前に棚卸',upper:'上段冷蔵庫',lower:'下段冷蔵庫',needed:'必要作業',waiting:'最初の数量を入力すると表示',none:'作業なし',closing:'上段冷蔵庫',exp:'EXP',frozen:'Frozen',fresh:'現在のフレッシュケーキ数',target:'目標数量',actualDefrost:'実際の解凍',actualFreeze:'実際の冷凍数',fill:'数量を入力',reset:'リセット',save:'レビュー',saved:'棚卸を保存しました',resetDone:'当日分をリセットしました',fillFirst:'最初の数量を入力してください',saveError:'保存できませんでした',check:'完了としてマーク'},
-en:{date:'Stock date',pending:'To count',completed:'Counted',opening:'19:00 Count',closingGroup:'Before Closing Count',today:(m,d,w)=>`Today is ${w}, ${m}/${d}.`,tomorrow:(w,y)=>`Tomorrow is ${w} — ${y?'Delivery day!':'Not a delivery day!'}`,deliveryRule:'Delivery-day rule: if the opening quantity is 5 or less, defrost one box.',normalRule:'Non-delivery-day rule: defrost according to tomorrow’s required quantity on the Cake Sheet.',
+en:{date:'Stock date',pending:'To count',completed:'Counted',opening:'19:00 Count',closingGroup:'Before Closing Count',today:(m,d,w)=>`Today is ${w}, ${m}/${d}.`,tomorrow:(w,y)=>`Tomorrow is ${w} — ${y?'Delivery day!':'Not a delivery day!'}`,deliveryRule:'Delivery-day rule: defrost one box (5 pcs) when the opening quantity is below 5 (below 10 on Saturdays).',normalRule:'Non-delivery-day rule: defrost according to tomorrow’s required quantity on the Cake Sheet.',
 defrostTip:'🧡 When defrosting, place the cake on a plate and remember to attach today’s date label to the plate!',
 freezeTip:'🧊 When freezing, place the cake in a food container and attach a date label showing its expiry date!',upper:'Upper fridge',lower:'Lower fridge',needed:'Needed',waiting:'Enter opening quantity to see',none:'No action needed',closing:'Upper fridge',exp:'EXP',frozen:'Frozen',fresh:'Current fresh cake quantity',target:'Target',actualDefrost:'Actual defrost',actualFreeze:'Actual freeze qty',fill:'Enter qty',reset:'Reset',save:'Review',saved:'Count saved',resetDone:'Today has been reset',fillFirst:'Please enter the opening quantity first',saveError:'Could not save data',check:'Mark as completed'}
 };
@@ -228,7 +228,18 @@ function recommendation(n){
  const x=data[n],tom=nextDate($('date').value),di=dayIndex(tom),delivery=deliveryDays.includes(di),start=initial(n);
  if(n==='Daifuku'||n==='Sakuramochi'){const qty=evening[n][di]||0;return qty?{type:'Defrost',qty}:{type:'',qty:0}}
  if(start===null)return {type:'',qty:0,waiting:true};
- if(delivery){const qty=boxQty[n]||1;return start<=5?{type:'Defrost',qty}:{type:'',qty:0}}
+ if(delivery){
+  const isSaturday=dayIndex($('date').value)===5;
+  // Wakaayu follows the next-day Cake Sheet requirement, not a fixed 5-piece box.
+  if(n==='Wakaayu'){
+   const target=cakeSheet[n]?.[di]??0;
+   const shortfall=Math.max(0,target-start);
+   return shortfall>0?{type:'Defrost',qty:shortfall}:{type:'',qty:0};
+  }
+  if(isSaturday&&['Brownie','Crepe','Basque','Montblanc','Sesame'].includes(n))return start<10?{type:'Defrost',qty:5}:{type:'',qty:0};
+  const qty=boxQty[n]||1;
+  return start<5?{type:'Defrost',qty}:{type:'',qty:0};
+ }
  const target=cakeSheet[n]?.[di];if(target===undefined)return {type:'',qty:0};
  // Keep Needed based on the pre-action available amount. Completing an action
  // changes Current Fresh, but must not erase or rewrite the original instruction.
@@ -3001,4 +3012,4 @@ main .bottom > #save,
  max-width:32px!important;
 }
 </style>
-
+<style id="v118-saturday-noncream-defrost-rule"></style>
