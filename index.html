@@ -1531,11 +1531,25 @@ updateCategoryProgress();
  const show=el=>{
    if(!el || !el.matches('.qty[data-cake][data-field]')) return;
    active=el; panel.classList.add('is-open');
-   const cake=el.closest('.cake');
-   if(cake){
-     try{cake.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'});}catch(e){}
+   const positionFieldAboveKeypad=()=>{
+     if(!active || !panel.classList.contains('is-open'))return;
+     const header=document.querySelector('header');
+     const notice=document.getElementById('notice');
+     const nav=document.getElementById('categoryProgress');
+     const safeTop=Math.max(88,
+       (header?.getBoundingClientRect().bottom||0),
+       (notice?.getBoundingClientRect().bottom||0),
+       (nav?.getBoundingClientRect().bottom||0)
+     )+10;
+     const keypadTop=panel.getBoundingClientRect().top;
+     const fieldTop=active.getBoundingClientRect().top;
+     const desiredTop=Math.min(safeTop+50,keypadTop-active.getBoundingClientRect().height-18);
+     if(fieldTop>desiredTop+2 || fieldTop<safeTop-8){
+       window.scrollBy({top:fieldTop-desiredTop,behavior:'smooth'});
+     }
      setTimeout(()=>{try{updateCategoryProgress();}catch(e){}},420);
-   }
+   };
+   setTimeout(positionFieldAboveKeypad,60);
  };
  document.getElementById('cards').addEventListener('focusin',e=>{
    if(e.target.matches('.qty[data-cake][data-field]')) show(e.target);
@@ -3623,3 +3637,23 @@ html body #savedChecklistPage .saved-checklist-table{
 }
 </style>
 
+
+<style>
+/* V185: larger touch targets and keep the active quantity field above the keypad */
+#cakeNumericKeypad{
+ grid-template-rows:repeat(4,50px)!important;
+ row-gap:8px!important;
+}
+#cakeNumericKeypad button{
+ width:min(100%,50px)!important;
+ font-size:clamp(15px,4.4vw,19px)!important;
+}
+#cakeNumericKeypad [data-key="clear"],
+#cakeNumericKeypad [data-key="delete"]{
+ width:min(100%,50px)!important;
+}
+#cakeNumericKeypad [data-key="increment"],
+#cakeNumericKeypad [data-key="decrement"]{
+ font-size:27px!important;
+}
+</style>
