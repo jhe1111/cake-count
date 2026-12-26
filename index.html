@@ -33,8 +33,27 @@ input[type=date]{border:1px solid var(--line);border-radius:10px;background:#fff
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 13px}
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:10px 13px}
 .stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:22px}
-.category-progress{position:fixed;top:var(--category-nav-top,110px);left:0;right:0;width:100%;box-sizing:border-box;z-index:34;display:flex;align-items:center;justify-content:stretch;gap:7px;overflow-x:auto;white-space:nowrap;margin:0;padding:5px 12px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;scrollbar-width:none}
+.category-nav-wrap{position:fixed;top:var(--category-nav-top,110px);left:0;right:0;width:100%;box-sizing:border-box;z-index:35}
+.category-progress{position:relative;top:auto;left:auto;right:auto;width:100%;box-sizing:border-box;z-index:34;display:flex;align-items:center;justify-content:stretch;gap:7px;overflow-x:auto;white-space:nowrap;margin:0;padding:5px 12px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;scrollbar-width:none}
 .category-progress::-webkit-scrollbar{display:none}
+.category-cake-menu{
+ position:absolute;z-index:35;top:100%;left:10px;right:10px;width:auto;box-sizing:border-box;
+ display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:8px;
+ margin-top:1px;background:rgba(255,253,248,.96);border:1px solid rgba(217,208,196,.85);
+ border-radius:12px;box-shadow:0 5px 16px rgba(42,32,22,.16);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-4px);
+ transition:opacity .22s ease,transform .22s ease,visibility .22s ease;
+}
+.category-cake-menu.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+.category-cake-menu button{
+ display:flex;align-items:center;width:100%;min-width:0;padding:8px 7px;
+ border:1px solid #e4ddd2;border-radius:9px;
+ background:#fffdfa;color:#65594d;font-size:11px;font-weight:750;
+ text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.35;
+}
+.category-cake-menu button.is-selected{background:#dff1e3;border-color:#b9d9c1;color:#24583b}
+
 .category-progress-spacer{height:38px;margin-bottom:10px}
 .category-progress a{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;padding:5px 4px;border:1px solid #d9d0c4;border-radius:999px;background:#fffdfa;color:#75695d;text-decoration:none;font-size:10px;line-height:1.2;font-weight:750;box-shadow:0 1px 3px rgba(42,32,22,.12);transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
 .category-progress a.active{background:#24583b;border-color:#24583b;color:#fff;box-shadow:0 1px 4px rgba(20,55,35,.2)}
@@ -119,9 +138,11 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   header .brand,.review-fixed-header .brand{font-size:18px!important;line-height:1.1!important;letter-spacing:-.45px!important}
   header #language,.review-fixed-header #reviewLanguage{font-size:11px!important;line-height:1.2!important}
   .notice h1{font-size:12px!important;line-height:1.25!important;margin-bottom:5px!important}
-  .notice .date-announcement{font-size:10px!important;line-height:1.25!important}
+  .notice .date-announcement{font-size:13px!important;line-height:1.35!important;transition:font-size .2s ease,line-height .2s ease}
   .notice .rule{font-size:9px!important;line-height:1.25!important}
-  .notice .safety-tips,.notice .tip-row,.notice .tip-copy{font-size:8px!important;line-height:1.25!important}
+  .notice .safety-tips,.notice .tip-row,.notice .tip-copy{font-size:10px!important;line-height:1.35!important;transition:font-size .2s ease,line-height .2s ease}
+  .notice.compact .date-announcement{font-size:10px!important;line-height:1.25!important}
+  .notice.compact .safety-tips,.notice.compact .tip-row,.notice.compact .tip-copy{font-size:8px!important;line-height:1.25!important}
   .notice .notice-toggle{font-size:12px!important}
 }
 
@@ -135,26 +156,29 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .floating-stats .stat small{font-size:10px!important}
 .floating-stats .stat strong{font-size:15px!important}
 
-/* V150: increase vertical spacing between category groups */
+/* V176: restore the original spacing between category groups */
 #cards .cake-group + .cake-group {
-  margin-top: 40px !important;
+  margin-top: 0 !important;
 }
 
 /* V151: rename English and Japanese Review labels to Summary */
 /* V152: browsing highlight is thicker and bright yellow */
 /* V153: fluorescent yellow browsing highlight */
 
-/* V166: slim transparent full-width circular numeric keypad */
+/* V169: slim transparent full-width circular numeric keypad */
 #cakeNumericKeypad{
   position:fixed; left:10px; right:10px;
   bottom:calc(76px + env(safe-area-inset-bottom));
   z-index:90; width:auto; padding:0;
-  display:none; grid-template-columns:repeat(7,minmax(0,1fr));
+  display:grid; opacity:0; visibility:hidden; pointer-events:none;
+  transform:translateY(8px);
+  transition:opacity .22s ease,transform .22s ease,visibility .22s ease;
+  grid-template-columns:repeat(7,minmax(0,1fr));
   grid-template-rows:repeat(4,42px); column-gap:2px; row-gap:10px;
   align-items:center; justify-items:center;
   border:0; background:transparent; box-shadow:none;
 }
-#cakeNumericKeypad.is-open{display:grid}
+#cakeNumericKeypad.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
 #cakeNumericKeypad .keypad-side,
 #cakeNumericKeypad .keypad-number-grid{display:contents}
 #cakeNumericKeypad button{
@@ -175,7 +199,7 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 /* Seven-column keypad: side controls in columns 1/7; clear and DEL in 2/6. */
 #cakeNumericKeypad [data-key="decrement"]{grid-column:1;grid-row:3;font-size:24px}
 #cakeNumericKeypad [data-key="increment"]{grid-column:7;grid-row:3;font-size:24px}
-#cakeNumericKeypad [data-key="clear"]{grid-column:2;grid-row:4;width:min(100%,42px);font-size:clamp(10px,2.8vw,13px);background:rgba(255,220,220,.62);border-color:rgba(255,255,255,.62)}
+#cakeNumericKeypad [data-key="clear"]{grid-column:2;grid-row:4;width:min(100%,42px);font-size:21px;background:rgba(255,220,220,.62);border-color:rgba(255,255,255,.62)}
 #cakeNumericKeypad [data-key="delete"]{grid-column:6;grid-row:4;width:min(100%,42px);font-size:clamp(10px,2.8vw,13px);background:rgba(255,220,220,.62);border-color:rgba(255,255,255,.62)}
 #cakeNumericKeypad .keypad-number-grid button:nth-child(1){grid-column:3;grid-row:1}
 #cakeNumericKeypad .keypad-number-grid button:nth-child(2){grid-column:4;grid-row:1}
@@ -196,6 +220,21 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   #cakeNumericKeypad [data-key="decrement"],
   #cakeNumericKeypad [data-key="increment"]{font-size:21px}
 }
+
+.category-cake-menu button{font-size:11px !important;line-height:1.3 !important;}
+.category-cake-emoji{display:inline-block;margin-right:5px;flex:0 0 auto;}
+.category-cake-menu button{display:flex;align-items:flex-start;gap:0;text-align:left;}
+
+#cakeNumericKeypad [data-key="clear"]:active,
+#cakeNumericKeypad [data-key="clear"].is-pressed,
+#cakeNumericKeypad [data-key="delete"]:active,
+#cakeNumericKeypad [data-key="delete"].is-pressed{
+  background:rgba(180,45,45,.96) !important;
+  color:#fff !important;
+  box-shadow:0 3px 10px rgba(130,25,25,.34) !important;
+}
+
+
 </style>
 </head>
 <body>
@@ -210,7 +249,10 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
  <div class="tip-row"><span class="tip-icon" id="freezeIcon">🧊</span><span class="tip-window"><span class="tip-track"><span class="tip-copy" id="freezeTip">冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！</span><span class="tip-copy" id="freezeTipClone" aria-hidden="true">冷冻蛋糕时，请将蛋糕放在保鲜盒里，并记得在盒子上贴上日期贴纸，写上过期日期！</span></span></span></div>
 </div>
 </section>
+<div class="category-nav-wrap" id="categoryNavWrap">
 <nav class="category-progress" id="categoryProgress" aria-label="蛋糕分类导航"></nav>
+<div class="category-cake-menu" id="categoryCakeMenu" aria-label="分类蛋糕菜单"></div>
+</div>
 <div class="category-progress-spacer" id="categoryProgressSpacer" aria-hidden="true"></div>
 <section class="cards" id="cards"></section>
 <div class="footer-reminder" id="footerReminder"></div>
@@ -360,6 +402,8 @@ function render(){
  ];
  const keyForCake=n=>categoryGroups.find(g=>g[2].includes(n))?.[1]||'';
  $('categoryProgress').innerHTML=categoryGroups.map(([group,key])=>`<a href="#category-${key}" data-category="${key}">${group}</a>`).join('');
+ const categoryMenu=$('categoryCakeMenu');
+ categoryMenu.innerHTML=categoryGroups.map(([group,key,names])=>`<div class="category-menu-group" data-menu-category="${key}">${names.map(n=>`<button type="button" data-menu-cake="${esc(n)}">${esc(n)}</button>`).join('')}</div>`).join('');
  const requiredFieldsForCake=n=>['upper','exp','lower','closeFresh',...(['daily','noncream'].includes(keyForCake(n))?['frozen']:[])];
  const cakeIsComplete=n=>requiredFieldsForCake(n).every(k=>String(data[n]?.[k]??'').trim()!=='');
  const updateCakeCountStats=()=>{
@@ -381,7 +425,7 @@ function render(){
   const need=r.waiting?`<span class="none">${tr('waiting')}</span>`:r.qty?`<div class="action ${actionType==='Freeze'?'freeze':'defrost'}"><span class="action-copy">${actionType==='Defrost'?'':'❄️'} ${actionType} <strong>${actionQty}</strong> <small>pc</small></span><input type="checkbox" aria-label="${esc(n)} ${tr('check')}" data-done="${esc(n)}" ${x.done?'checked':''}></div>`:`<span class="none">${tr('none')}</span>`;
   const actualEntry=x.done&&r.qty&&n!=='Daifuku'&&n!=='Sakuramochi'?`<div class="actual-entry-row"><label class="actual-entry">${actionType==='Defrost'?tr('actualDefrost'):tr('actualFreeze')} <input class="qty actual-qty" type="text" min="0" step="1" inputmode="numeric" placeholder="" value="${esc(x.actualQty??'')}" data-cake="${esc(n)}" data-field="actualQty" inputmode="none" readonly></label></div>`:'';
   const target=cakeSheet[n]?.[di];
-  return `<article class="cake"><div class="cakehead"><div class="emoji">${emoji}</div><div class="cake-name-wrap"><div class="cakename">${esc(n)}</div></div><div class="cake-check-items"><span class="check-items-title">Check list items</span><div class="check-items-list">${(['daily','noncream'].includes(keyForCake(n)))?['Fresh','FR'].map((item,i)=>miniCheckItem(n,item,x,i)).join(''):miniCheckItem(n,'Fresh',x,0)}</div></div></div>
+  return `<article class="cake" data-cake-name="${esc(n)}"><div class="cakehead"><div class="emoji">${emoji}</div><div class="cake-name-wrap"><div class="cakename">${esc(n)}</div></div><div class="cake-check-items"><span class="check-items-title">Check list items</span><div class="check-items-list">${(['daily','noncream'].includes(keyForCake(n)))?['Fresh','FR'].map((item,i)=>miniCheckItem(n,item,x,i)).join(''):miniCheckItem(n,'Fresh',x,0)}</div></div></div>
    <div class="fields">
     <div class="group-heading">${tr('opening')}</div>
     <div class="field opening-field upper-fridge-field"><label>${tr("upper")}</label><div class="sub-fields"><div class="sub-field fresh-sub-field"><small>Fresh</small><input class="qty" type="text" min="0" step="1" inputmode="numeric" value="${esc(x.upper)}" data-cake="${esc(n)}" data-field="upper" inputmode="none" readonly></div><div class="sub-field exp-sub-field"><small>EXP</small><input class="qty" type="text" min="0" step="1" inputmode="numeric" value="${esc(x.exp)}" data-cake="${esc(n)}" data-field="exp" inputmode="none" readonly></div></div></div>
@@ -655,7 +699,7 @@ main .bottom > #save{
 <div id="cakeNumericKeypad" aria-label="Numeric keypad">
   <div class="keypad-side keypad-side-left">
     <button type="button" class="keypad-adjust" data-key="decrement" aria-label="Decrease">−</button>
-    <button type="button" class="keypad-clear" data-key="clear">清空</button>
+    <button type="button" class="keypad-clear" data-key="clear" aria-label="Clear"><span class="reset-icon" aria-hidden="true">↻</span></button>
   </div>
   <div class="keypad-number-grid">
     <button type="button" data-key="1">1</button>
@@ -1376,6 +1420,19 @@ main{
  window.addEventListener('resize',update,{passive:true});
 })();
 
+function categoryCakeEmoji(name){
+  const n=String(name||'').toLowerCase();
+  if(n.includes('brownie') || n.includes('crepe') || n.includes('basque')) return '💚';
+  if(n.includes('sesame')) return '🖤';
+  if(n.includes('shortcake')) return '🍰';
+  if(n.includes('matcha') || n.includes('bûche') || n.includes('buche')) return '🍵';
+  if(n.includes('montblanc')) return '🌰';
+  if(n.includes('fruit sando')) return '🍓';
+  if(n.includes('wakaayu')) return '🐟';
+  if(n.includes('daifuku')) return '🍡';
+  if(n.includes('sakura')) return '🌸';
+  return '🍰';
+}
 function updateCategoryProgress(){
  const header=document.querySelector('header'),notice=document.getElementById('notice'),nav=document.getElementById('categoryProgress');
  if(!header||!notice||!nav)return;
@@ -1402,6 +1459,10 @@ function updateCategoryProgress(){
   a.classList.toggle('active',active);
   if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
  });
+ const menu=document.getElementById('categoryCakeMenu');
+ if(menu?.classList.contains('is-open') && menu.dataset.anchorCategory && current!=='category-'+menu.dataset.anchorCategory){
+  menu.classList.remove('is-open');
+ }
 }
 document.addEventListener('scroll',updateCategoryProgress,{passive:true});
 window.addEventListener('resize',updateCategoryProgress);
@@ -1409,15 +1470,53 @@ if('ResizeObserver' in window){const noticeForNav=document.getElementById('notic
 document.getElementById('noticeToggle')?.addEventListener('click',()=>setTimeout(updateCategoryProgress,220));
 document.getElementById('categoryProgress')?.addEventListener('click',e=>{
  const link=e.target.closest('a[data-category]');if(!link)return;
- const target=document.getElementById('category-'+link.dataset.category);
- if(target){
-  e.preventDefault();
-  // Expand a collapsed category before navigating so its full cake list is visible.
-  if(target.tagName==='DETAILS'&&!target.open)target.open=true;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   target.scrollIntoView({behavior:'smooth',block:'start'});
-   setTimeout(updateCategoryProgress,80);
-  }));
+ e.preventDefault();
+ const menu=document.getElementById('categoryCakeMenu');
+ const wasOpen=menu.classList.contains('is-open') && menu.dataset.category===link.dataset.category;
+ document.querySelectorAll('#categoryProgress a[data-category]').forEach(a=>a.classList.toggle('active',a===link));
+ menu.innerHTML='';
+ const nav=document.getElementById('categoryProgress');
+ menu.style.left='10px';
+ menu.style.right='10px';
+ menu.style.top='100%';
+ menu.style.width='auto';
+ menu.dataset.anchorCategory=link.dataset.category;
+ const groups=[...document.querySelectorAll('#cards .cake-group')];
+ const categoryKey=link.dataset.category;
+ const group=groups.find(g=>g.id==='category-'+categoryKey);
+ if(group){
+  const navBottom=nav.getBoundingClientRect().bottom;
+  const targetTop=group.getBoundingClientRect().top+window.scrollY-navBottom-8;
+  window.scrollTo({top:Math.max(0,targetTop),behavior:'smooth'});
+  const cards=[...group.querySelectorAll('.cake[data-cake-name]')];
+  cards.forEach(card=>{
+   const name=card.dataset.cakeName;
+   const btn=document.createElement('button');
+   btn.type='button';btn.dataset.menuCake=name;btn.innerHTML=`<span class="category-cake-emoji" aria-hidden="true">${categoryCakeEmoji(name)}</span><span class="category-cake-label">${name}</span>`;
+   menu.appendChild(btn);
+  });
+ }
+ menu.dataset.category=categoryKey;
+ menu.classList.toggle('is-open',!wasOpen);
+});
+
+document.addEventListener('click',event=>{
+ const menu=document.getElementById('categoryCakeMenu');
+ const nav=document.getElementById('categoryProgress');
+ if(!menu||!nav||!menu.classList.contains('is-open'))return;
+ if(menu.contains(event.target)||nav.contains(event.target))return;
+ menu.classList.remove('is-open');
+});
+document.getElementById('categoryCakeMenu')?.addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-menu-cake]');if(!btn)return;
+ const name=btn.dataset.menuCake;
+ document.querySelectorAll('#categoryCakeMenu button').forEach(b=>b.classList.toggle('is-selected',b===btn));
+ const card=[...document.querySelectorAll('#cards .cake[data-cake-name]')].find(c=>c.dataset.cakeName===name);
+ if(card){
+  const group=card.closest('.cake-group');
+  if(group&&!group.open)group.open=true;
+  card.scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(updateCategoryProgress,100);
  }
 });
 
@@ -1432,9 +1531,6 @@ updateCategoryProgress();
  const show=el=>{
    if(!el || !el.matches('.qty[data-cake][data-field]')) return;
    active=el; panel.classList.add('is-open');
-   const lang=document.getElementById('language')?.value||'zh';
-   const clearBtn=panel.querySelector('[data-key="clear"]');
-   if(clearBtn) clearBtn.textContent=({zh:'清空',ja:'クリア',en:'Clear'}[lang]||'Clear');
    const cake=el.closest('.cake');
    if(cake){
      try{cake.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'});}catch(e){}
@@ -1446,10 +1542,6 @@ updateCategoryProgress();
  });
  document.getElementById('cards').addEventListener('click',e=>{
    if(e.target.matches('.qty[data-cake][data-field]')) show(e.target);
- });
- document.getElementById('language')?.addEventListener('change',e=>{
-   const clearBtn=panel.querySelector('[data-key="clear"]');
-   if(clearBtn) clearBtn.textContent=({zh:'清空',ja:'クリア',en:'Clear'}[e.target.value]||'Clear');
  });
  panel.addEventListener('pointerdown',e=>e.preventDefault());
  panel.addEventListener('click',e=>{
