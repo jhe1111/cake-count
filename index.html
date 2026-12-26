@@ -1548,6 +1548,12 @@ updateCategoryProgress();
    const btn=e.target.closest('button[data-key]');
    if(!btn || !active) return;
    const key=btn.dataset.key;
+   // If the page has moved away from the active quantity field, bring that field back into view before editing.
+   const inputRect=active.getBoundingClientRect();
+   if(inputRect.bottom<0 || inputRect.top>window.innerHeight){
+    try{active.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'});}catch(e){}
+    setTimeout(()=>{try{updateCategoryProgress();}catch(e){}},120);
+   }
    let value=String(active.value||'');
    if(key==='delete') value=value.slice(0,-1);
    else if(key==='clear') value='';
@@ -1557,8 +1563,14 @@ updateCategoryProgress();
    active.value=value;
    btn.classList.add('is-pressed');
    setTimeout(()=>btn.classList.remove('is-pressed'),140);
+   const cakeName=active.dataset.cake;
+   const fieldName=active.dataset.field;
    active.dispatchEvent(new Event('input',{bubbles:true}));
    persist();
+   // Re-render the recommendation immediately after keypad entry, then reconnect the keypad to the new input node.
+   render();
+   active=document.querySelector(`[data-cake="${CSS.escape(cakeName)}"][data-field="${CSS.escape(fieldName)}"]`);
+   if(active)active.focus({preventScroll:true});
  });
  document.addEventListener('pointerdown',e=>{
    if(panel.classList.contains('is-open') && !panel.contains(e.target) && !e.target.matches('.qty[data-cake][data-field]')){
