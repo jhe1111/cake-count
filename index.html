@@ -29,7 +29,7 @@ input[type=date]{border:1px solid var(--line);border-radius:10px;background:#fff
 .notice.compact .safety-tips{font-size:10px;gap:2px;margin-top:3px;padding-top:3px}
 .notice h1{font-size:19px;line-height:1.35;margin:0 0 9px;font-weight:850}
 .notice p{margin:0 0 7px;font-size:15px;color:#fff0df}
-.notice .rule{margin:0;color:#f2d7b8;font-size:13px;font-weight:650}
+.notice .rule{margin:0 32px 0 0;color:#f2d7b8;font-size:13px;font-weight:650}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 13px}
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:10px 13px}
 .stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:22px}
@@ -245,6 +245,24 @@ html,body{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .category-cake-label{font-weight:800}
 .cakename{font-weight:850}
 
+
+/* V205 refinements */
+.announcement-icon{font-size:1.28em;line-height:1;transform:scale(1.04);transform-origin:center;}
+.notice .rule{margin-left:29px!important;margin-right:32px!important;}
+#cards .qty:focus{background:#f3f8c7!important;}
+body{background-image:
+  linear-gradient(90deg, rgba(78,151,207,.17) 50%, transparent 50%),
+  linear-gradient(rgba(78,151,207,.17) 50%, transparent 50%)!important;
+background-size:36px 36px!important;background-attachment:fixed!important;}
+/* V206 precise corrections */
+.notice .rule{margin-left:27px!important;}
+.notice-toggle{width:34px!important;height:30px!important;min-width:34px!important;padding:3px 0!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;border:1px solid #d9cfc1!important;border-radius:999px!important;background:#ffffffa8!important;color:#665748!important;box-shadow:0 2px 0 rgba(90,64,48,.08)!important;font-size:12px!important;line-height:1!important;}
+.notice.collapsed .notice-toggle{width:34px!important;height:30px!important;padding:3px 0!important;border:1px solid #d9cfc1!important;border-radius:999px!important;background:#ffffffa8!important;box-shadow:0 2px 0 rgba(90,64,48,.08)!important;}
+#cards .qty:focus,#cards .qty:focus-visible{background:#edf5d7!important;}
+body{background-image:linear-gradient(90deg,rgba(55,139,207,.25) 50%,transparent 50%),linear-gradient(rgba(55,139,207,.25) 50%,transparent 50%)!important;background-size:36px 36px!important;background-attachment:fixed!important;}
+.category-cake-menu{transition:opacity .16s ease,transform .16s ease,visibility .16s ease!important;}
+.category-cake-menu.is-closing{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-5px)!important;}
+
 </style>
 
 <style id="v189-cute-cooking-game-style">
@@ -350,6 +368,7 @@ header{
   font-weight:850!important;
 }
 #cards .qty:focus{
+  background:#CCFF00!important;
   border-color:#b78a65!important;
   box-shadow:0 0 0 3px rgba(183,138,101,.16)!important;
   outline:0!important;
@@ -413,6 +432,64 @@ button:active{
 }
 </style>
 
+
+<style id="v212-delivery-rule-align-ticker">
+/* The dynamic alignment below targets the scrolling text window. */
+.notice .rule{margin-right:32px!important;}
+</style>
+
+
+<style id="v213-announcement-and-instant-category-selection">
+/* Make the opening date announcement more readable. */
+.notice .date-announcement{font-size:17px!important;line-height:1.35!important;}
+/* Category selection is immediate; scrolling must not steal the selected color. */
+.category-progress a,.category-progress a.active{transition:none!important;}
+</style>
+
+
+<style id="v214-count-increase-emphasis">
+@keyframes count-increase-pop {
+  0% { transform: scale(1); text-shadow: none; }
+  35% { transform: scale(1.32); text-shadow: 0 0 10px currentColor; }
+  68% { transform: scale(1.12); }
+  100% { transform: scale(1); text-shadow: none; }
+}
+.count-increase-pop { animation: count-increase-pop 520ms cubic-bezier(.2,.8,.25,1); transform-origin: center; }
+</style>
+
+<style id="v215-count-emphasis-render-fix">
+.live.fresh,#completed,#pending { display:inline-block !important; transform-origin:center center; }
+</style>
+
+<style id="v222-yellow-3d-top-header">
+/* V222: solid dimensional yellow background for the fixed Cake Count title bar only. */
+header:not(.review-fixed-header){
+  background:#ffd34f !important;
+  background-image:none !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  border-bottom:3px solid #bd8617 !important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.62),
+             inset 0 -2px 0 rgba(157,104,8,.16),
+             0 4px 0 rgba(176,119,13,.42),
+             0 7px 15px rgba(79,55,12,.16) !important;
+}
+</style>
+<style id="v230-menu-fade-and-yellow-header-controls">
+/* Short menu fade completes before the page starts scrolling to the cake. */
+#categoryCakeMenu{transition:opacity .16s ease,transform .16s ease,visibility .16s ease!important;}
+#categoryCakeMenu.is-closing{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-5px)!important;}
+/* Reduce white contrast: controls blend softly into the solid yellow header. */
+header:not(.review-fixed-header) #language,
+header:not(.review-fixed-header) .datebox,
+#savedChecklistPage .review-sticky-stack > header.review-fixed-header #reviewLanguage{
+ background:rgba(255,244,190,.42)!important;
+ border-color:rgba(145,105,28,.28)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 1px 2px rgba(105,76,18,.08)!important;
+}
+header:not(.review-fixed-header) #language,
+#savedChecklistPage .review-sticky-stack > header.review-fixed-header #reviewLanguage{color:#514324!important;}
+</style>
 </head>
 <body>
 <main>
@@ -594,6 +671,8 @@ function setTip(textId,iconId,value){
  $(textId).innerHTML=colored.replace(/class="解冻"/g,'class="tip-defrost"').replace(/class="解凍"/g,'class="tip-defrost"').replace(/class="Defrost"/gi,'class="tip-defrost"').replace(/class="冷冻"/g,'class="tip-freeze"').replace(/class="冷凍"/g,'class="tip-freeze"').replace(/class="Freeze"/gi,'class="tip-freeze"');
 }
 function render(){
+ // Snapshot visible Fresh values before the card DOM is rebuilt by the keypad.
+ const previousFreshCounts=new Map([...document.querySelectorAll('#cards .cake')].map(card=>[card.dataset.cakeName,Number(card.querySelector('.live.fresh')?.textContent||0)]));
  const d=$('date').value,t=nextDate(d),di=dayIndex(t),delivery=deliveryDays.includes(di);
  const td=parseDate(d),tt=parseDate(t);
  $('todayLine').textContent=tr('today')(td.getMonth()+1,td.getDate(),weekday(dayIndex(d)));
@@ -613,9 +692,50 @@ function render(){
  categoryMenu.innerHTML=categoryGroups.map(([group,key,names])=>`<div class="category-menu-group" data-menu-category="${key}">${names.map(n=>`<button type="button" data-menu-cake="${esc(n)}">${esc(n)}</button>`).join('')}</div>`).join('');
  const requiredFieldsForCake=n=>['upper','exp','lower','closeFresh',...(['daily','noncream'].includes(keyForCake(n))?['frozen']:[])];
  const cakeIsComplete=n=>requiredFieldsForCake(n).every(k=>String(data[n]?.[k]??'').trim()!=='');
+ const popIfChanged=(el,nextValue)=>{
+  if(!el)return;
+  const previous=Number(String(el.textContent).trim());
+  const next=Number(nextValue);
+  el.textContent=nextValue;
+  if(Number.isFinite(previous)&&Number.isFinite(next)&&next!==previous){
+   el.style.display='inline-block';
+   if(typeof el.animate==='function'){
+    el.getAnimations().forEach(animation=>animation.cancel());
+    el.animate([
+     {transform:'scale(1)'},
+     {transform:'scale(1.42)',offset:0.38},
+     {transform:'scale(1.16)',offset:0.68},
+     {transform:'scale(1)'}
+    ],{duration:650,easing:'cubic-bezier(.18,.82,.22,1)',fill:'none'});
+   }
+  }
+ };
+ const popIfIncreased=(el,nextValue)=>{
+  if(!el)return;
+  const previous=Number(String(el.textContent).trim());
+  const next=Number(nextValue);
+  el.textContent=nextValue;
+  if(Number.isFinite(previous)&&Number.isFinite(next)&&next>previous){
+   // Use the Web Animations API so later stylesheet overrides cannot cancel the emphasis.
+   el.style.display='inline-block';
+   if(typeof el.animate==='function'){
+    el.getAnimations().forEach(animation=>animation.cancel());
+    el.animate([
+     {transform:'scale(1)',filter:'brightness(1)',textShadow:'0 0 0 transparent'},
+     {transform:'scale(1.42)',filter:'brightness(1.28)',textShadow:'0 0 12px currentColor',offset:0.38},
+     {transform:'scale(1.16)',filter:'brightness(1.12)',textShadow:'0 0 5px currentColor',offset:0.68},
+     {transform:'scale(1)',filter:'brightness(1)',textShadow:'0 0 0 transparent'}
+    ],{duration:760,easing:'cubic-bezier(.18,.82,.22,1)',fill:'none'});
+   }else{
+    el.classList.remove('count-increase-pop');
+    void el.offsetWidth;
+    el.classList.add('count-increase-pop');
+   }
+  }
+ };
  const updateCakeCountStats=()=>{
   const done=cakes.filter(([name])=>cakeIsComplete(name)).length;
-  $('completed').textContent=done;
+  popIfIncreased($('completed'),done);
   $('pending').textContent=cakes.length-done;
  };
  const categoryNotes={
@@ -651,6 +771,26 @@ function render(){
     <div class="field current-summary"><label>${tr("fresh")}</label><div class="current-line"><div class="live fresh ${fresh===null||target===undefined?'fresh-below':fresh>target+5?'fresh-over':fresh>=target?'fresh-match':'fresh-below'}">${fresh===null?0:fresh}</div>${!['Daifuku','Sakuramochi'].includes(n)&&target!==undefined?`<span class="target-small"><span>${tr("target")}</span><strong class="target-number">${target}</strong></span>`:''}</div></div>
    </div></article>`;
  }).join('')}</div></details>`).join('');
+ // Animate the newly rendered number, not the old node that was just removed.
+ requestAnimationFrame(()=>{
+  document.querySelectorAll('#cards .cake').forEach(card=>{
+   const name=card.dataset.cakeName,el=card.querySelector('.live.fresh');
+   if(!el||!previousFreshCounts.has(name))return;
+   const before=previousFreshCounts.get(name),after=Number(el.textContent||0);
+   if(Number.isFinite(before)&&Number.isFinite(after)&&after!==before){
+    el.style.display='inline-block';
+    if(typeof el.animate==='function'){
+     el.getAnimations().forEach(animation=>animation.cancel());
+     el.animate([
+      {transform:'scale(1)'},
+      {transform:'scale(1.42)',offset:.38},
+      {transform:'scale(1.16)',offset:.68},
+      {transform:'scale(1)'}
+     ],{duration:650,easing:'cubic-bezier(.18,.82,.22,1)',fill:'none'});
+    }
+   }
+  });
+ });
  const totalItems=categoryGroups.reduce((sum,g)=>sum+g[2].length*((g[1]==='daily'||g[1]==='noncream')?2:1),0);
  const totalText={zh:`需要检查并填写共 ${totalItems} 项。请检查所填写的数量是否正确！`,ja:`確認・入力が必要な項目は合計 ${totalItems} 項目です。入力した数量が正しいか確認してください！`,en:`Total items to check and enter: ${totalItems}. Please check that all quantities entered are correct!`};
  $('checklistSummary').innerHTML=`<span class="summary-label">${language==='ja'?'確認・入力が必要な項目':language==='en'?'Checklist items to check':'需要填写的项目数量为'}</span><span class="summary-number">${totalItems}</span><span class="summary-warning">${language==='ja'?'入力した数量が正しいか確認してください！<br>忘れずにWastageも追加してください！':language==='en'?'Please check that all quantities entered are correct!<br>Don’t forget to add Wastage!':'请检查是否正确！<br>不要忘了添加Wastage！'}</span>`;
@@ -665,19 +805,28 @@ function updateField(n,k,v){data[n][k]=v;if(k==='upper'||k==='lower'){data[n].do
 function renderKeepFocus(n,k){const active=document.activeElement;const pos=active&&active.selectionStart;render();const next=document.querySelector(`[data-cake="${CSS.escape(n)}"][data-field="${k}"]`);if(next){next.focus({preventScroll:true});if(pos!==null&&pos!==undefined)try{next.setSelectionRange(pos,pos)}catch(e){}}}
 function toggleDone(n,checked){const x=data[n],r=recommendation(n);if(!r.qty||!r.type){notify(tr('fillFirst'));render();return}if(checked){x.done=true;x.actionType=r.type;x.actionQty=r.qty }else{x.done=false;x.actionType='';x.actionQty=0;x.actualQty=''}persist();render()}
 $('cards').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-mini-check]'))return;});
-$('cards').addEventListener('input',e=>{const el=e.target;if(!el.matches('[data-cake][data-field]'))return;const n=el.dataset.cake,k=el.dataset.field;data[n][k]=el.value;const card=el.closest('.cake');if(k==='upper'||k==='lower'||k==='closeFresh'||k==='actualQty'){const fresh=currentFresh(n);const live=card.querySelector('.live.fresh');if(live){live.textContent=fresh===null?0:fresh;const targetValue=recommendation(n).target;live.classList.remove('fresh-below','fresh-match','fresh-over');live.classList.add(fresh===null||targetValue===undefined?'fresh-below':fresh>targetValue+5?'fresh-over':fresh>=targetValue?'fresh-match':'fresh-below');}}updateCakeCountStats();});
+$('cards').addEventListener('input',e=>{const el=e.target;if(!el.matches('[data-cake][data-field]'))return;const n=el.dataset.cake,k=el.dataset.field;data[n][k]=el.value;const card=el.closest('.cake');if(k==='upper'||k==='lower'||k==='closeFresh'||k==='actualQty'){const fresh=currentFresh(n);const live=card.querySelector('.live.fresh');if(live){popIfChanged(live,fresh===null?0:fresh);const targetValue=recommendation(n).target;live.classList.remove('fresh-below','fresh-match','fresh-over');live.classList.add(fresh===null||targetValue===undefined?'fresh-below':fresh>targetValue+5?'fresh-over':fresh>=targetValue?'fresh-match':'fresh-below');}}updateCakeCountStats();});
 $('cards').addEventListener('change',e=>{const el=e.target;if(el.matches('[data-cake][data-field]')){data[el.dataset.cake][el.dataset.field]=el.value;persist();render()}if(el.matches('[data-done]'))toggleDone(el.dataset.done,el.checked)});
 $('language').addEventListener('change',e=>{language=e.target.value;try{localStorage.setItem('cakecount_language',language)}catch(err){}applyLanguage()});
- $('noticeToggle').addEventListener('click',()=>{const notice=$('notice');const collapsed=notice.classList.toggle('collapsed');$('noticeToggle').textContent=collapsed?'⌄':'⌃';$('noticeToggle').setAttribute('aria-expanded',String(!collapsed));});
+ $('noticeToggle').addEventListener('click',()=>{const notice=$('notice');const collapsed=notice.classList.toggle('collapsed');$('noticeToggle').textContent='⌃';$('noticeToggle').classList.toggle('is-collapsed',collapsed);$('noticeToggle').setAttribute('aria-expanded',String(!collapsed));});
 $('date').value=localISO();$('date').addEventListener('change',loadDate);
 window.addEventListener('scroll',()=>{$('notice')?.classList.toggle('compact',window.scrollY>70)},{passive:true});
 $('save').addEventListener('click',()=>{if(persist())showSavedChecklist()});
 function savedCheckKey(){return 'cakecount_saved_checks_'+$('date').value}
 function readSavedChecks(){try{return JSON.parse(localStorage.getItem(savedCheckKey())||'{}')}catch(e){return {}}}
 function updateSavedCheckCounts(){
- const checks=readSavedChecks(),total=19,completed=Object.values(checks).filter(Boolean).length;
- $('savedPendingCount').textContent=total-completed;
- $('savedCompletedCount').textContent=completed;
+ const boxes=[...document.querySelectorAll('#savedChecklistRows input[data-saved-check]')];
+ const checks=readSavedChecks();
+ const keys=boxes.map(box=>box.dataset.savedCheck);
+ const completed=keys.filter(key=>checks[key]===true).length;
+ const total=keys.length;
+ const pendingEl=$('savedPendingCount'),countEl=$('savedCompletedCount');
+ if(pendingEl) pendingEl.textContent=String(total-completed);
+ if(countEl){
+  const previous=Number(countEl.textContent||0);
+  countEl.textContent=String(completed);
+  if(completed>previous) popIfIncreased(countEl,completed);
+ }
 }
 function showSavedChecklist(){
  const groups=[
@@ -724,12 +873,38 @@ function showSavedChecklist(){
  document.body.classList.add('saved-page-open');
  updateSavedCheckCounts();
 }
-$('savedChecklistRows').addEventListener('change',e=>{
- const el=e.target;if(!el.matches('[data-saved-check]'))return;
- const checks=readSavedChecks();checks[el.dataset.savedCheck]=el.checked;
- try{localStorage.setItem(savedCheckKey(),JSON.stringify(checks))}catch(err){}
- updateSavedCheckCounts();
-});
+// V219: persist each Review checkbox, then derive the footer from the saved checklist state.
+function refreshReviewFooter(){
+ const boxes=[...document.querySelectorAll('#savedChecklistRows input[data-saved-check]')];
+ const checks=readSavedChecks();
+ const keys=boxes.map(box=>box.dataset.savedCheck);
+ const completed=keys.filter(key=>checks[key]===true).length;
+ const total=keys.length;
+ const pendingEl=$('savedPendingCount'),completedEl=$('savedCompletedCount');
+ if(pendingEl) pendingEl.textContent=String(total-completed);
+ if(completedEl){
+  const previous=Number(completedEl.textContent||0);
+  completedEl.textContent=String(completed);
+  if(completed>previous) popIfIncreased(completedEl,completed);
+ }
+}
+function saveReviewCheckbox(el){
+ if(!el || !el.matches || !el.matches('#savedChecklistRows input[data-saved-check]')) return;
+ const key=el.dataset.savedCheck;
+ // Defer until the browser has applied the native checkbox toggle.
+ setTimeout(()=>{
+  const checks=readSavedChecks();
+  checks[key]=Boolean(el.checked);
+  try{localStorage.setItem(savedCheckKey(),JSON.stringify(checks))}catch(err){}
+  refreshReviewFooter();
+ },30);
+}
+document.addEventListener('change',e=>saveReviewCheckbox(e.target),true);
+document.addEventListener('input',e=>saveReviewCheckbox(e.target),true);
+document.addEventListener('click',e=>{
+ const el=e.target && e.target.closest ? e.target.closest('#savedChecklistRows input[data-saved-check]') : null;
+ if(el) saveReviewCheckbox(el);
+},true);
 function hideSavedChecklist(){
  $('savedChecklistPage').hidden=true;
  document.body.classList.remove('saved-page-open');
@@ -936,7 +1111,7 @@ main .bottom > #save{
 
 <style id="v195-soft-blue-white-cloth-and-card-heading">
 /* Fine, low-contrast blue-and-white restaurant-cloth gingham */
-:root { --v195-check-blue: rgba(92, 151, 198, .075); }
+:root { --v195-check-blue: rgba(70, 143, 205, .13); }
 html, body {
   background-color: #fbfcfd !important;
   background-image:
@@ -1080,7 +1255,162 @@ html, body {
   border-left: 0 !important;
 }
 </style>
-\n</body>
+\n
+<script id="v212-delivery-rule-align-scrolling-text">
+(()=>{
+  const alignDeliveryRule=()=>{
+    const notice=document.getElementById('notice');
+    const ticker=notice?.querySelector('.announcement-window');
+    const rule=document.getElementById('ruleLine');
+    if(!notice||!ticker||!rule)return;
+    const ns=getComputedStyle(notice);
+    const contentLeft=notice.getBoundingClientRect().left+parseFloat(ns.borderLeftWidth||0)+parseFloat(ns.paddingLeft||0);
+    const tickerLeft=ticker.getBoundingClientRect().left;
+    rule.style.setProperty('margin-left',Math.max(0,tickerLeft-contentLeft)+'px','important');
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',alignDeliveryRule,{once:true});else alignDeliveryRule();
+  window.addEventListener('resize',alignDeliveryRule,{passive:true});
+  if(window.ResizeObserver){
+    const ro=new ResizeObserver(alignDeliveryRule);
+    const start=()=>{const n=document.getElementById('notice');const t=n?.querySelector('.announcement-window');if(n)ro.observe(n);if(t)ro.observe(t);};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+  }
+})();
+</script>
+
+
+<style id="v218-review-checkbox-single-tick">
+#savedChecklistPage .saved-checklist-table .saved-round-check,
+#savedChecklistPage .saved-checklist-table .saved-round-check:checked{
+  -webkit-appearance:none!important;appearance:none!important;
+  position:relative!important;box-sizing:border-box!important;
+  width:22px!important;height:22px!important;min-width:22px!important;
+  border-radius:50%!important;background:#fff!important;
+  background-image:none!important;border:1.5px solid #9aab9f!important;
+  box-shadow:none!important;
+}
+#savedChecklistPage .saved-checklist-table .saved-round-check::before,
+#savedChecklistPage .saved-checklist-table .saved-round-check::after{
+  content:none!important;display:none!important;
+}
+#savedChecklistPage .saved-checklist-table .saved-round-check:checked{
+  background:#356b4d!important;border-color:#356b4d!important;
+}
+#savedChecklistPage .saved-checklist-table .saved-round-check:checked::after{
+  content:""!important;display:block!important;
+  position:absolute!important;left:6px!important;top:4px!important;
+  width:7px!important;height:11px!important;
+  border:solid #fff!important;border-width:0 3px 3px 0!important;
+  border-radius:1px!important;transform:rotate(45deg)!important;
+  box-sizing:border-box!important;
+}
+</style>
+
+<style id="v223-review-header-match-main-yellow-3d">
+/* Review title bar matches the home title bar's solid dimensional yellow treatment. */
+header.review-fixed-header{
+  position:sticky!important;top:0!important;z-index:40!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;margin:0!important;padding:4px 14px!important;
+  min-height:42px!important;width:100%!important;box-sizing:border-box!important;
+  background:#ffd34f!important;background-image:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border:0!important;border-bottom:3px solid #bd8617!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.62),
+             inset 0 -2px 0 rgba(157,104,8,.16),
+             0 4px 0 rgba(176,119,13,.42),
+             0 7px 15px rgba(79,55,12,.16)!important;
+  flex:0 0 auto!important;
+}
+header.review-fixed-header .brand{
+  font-size:23px!important;line-height:1.1!important;letter-spacing:-.6px!important;
+  font-weight:900!important;color:var(--green)!important;white-space:nowrap!important;
+}
+header.review-fixed-header .header-tools{display:flex!important;align-items:center!important;gap:7px!important;margin-left:auto!important}
+header.review-fixed-header #reviewLanguage{
+  height:25px!important;min-height:25px!important;
+  min-width:82px!important;max-width:120px!important;
+  padding:0 7px!important;font-size:11px!important;line-height:23px!important;
+  border:1px solid var(--line)!important;border-radius:10px!important;
+  background:#fff!important;color:var(--ink)!important;box-sizing:border-box!important;
+}
+</style>
+
+<style id="v228-review-header-shadow-and-title-top-fix">
+/* Final override: make Review's yellow bar use the same fine separation as the home header. */
+html body #savedChecklistPage .review-sticky-stack > header.review-fixed-header{
+  background-color:#ffd34f!important;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.07) 24%,rgba(238,177,39,.035) 68%,rgba(174,116,15,.10) 100%)!important;
+  border-top:1px solid rgba(255,255,255,.58)!important;
+  border-left:0!important;border-right:0!important;
+  border-bottom:1px solid rgba(174,116,15,.38)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(153,99,10,.10)!important;
+  filter:none!important;
+}
+/* Add the requested extra 10px above the Review title, preserving its title/date gap. */
+html body #savedChecklistPage .review-sticky-stack > .saved-checklist-top{
+  padding-top:25px!important;padding-bottom:16px!important;
+  min-height:78px!important;height:auto!important;box-sizing:border-box!important;
+}
+html body #savedChecklistPage .review-sticky-stack .saved-checklist-heading{
+  gap:5px!important;
+}
+</style>
+
+<style id="v232-wider-footer-white-glow">
+/* Widen the soft white outer glow on footer reminder text on both Home and Review. */
+main .footer-reminder,
+#savedChecklistPage .footer-reminder,
+#savedChecklistPage .review-footer-action{
+  text-shadow:0 0 3px rgba(255,255,255,.98),
+              0 0 8px rgba(255,255,255,.94),
+              0 0 13px rgba(255,255,255,.82),
+              0 0 18px rgba(255,255,255,.58)!important;
+}
+main .footer-reminder-action{
+  text-shadow:0 0 3px rgba(255,255,255,.98),
+              0 0 8px rgba(255,255,255,.9),
+              0 0 14px rgba(255,255,255,.68)!important;
+}
+</style>
+
+
+<style id="v233-wider-footer-white-glow">
+/* Stronger, wider soft white halo so footer copy stays distinct from either background. */
+html body main .footer-reminder,
+html body #savedChecklistPage .checklist-summary .summary-warning{
+  text-shadow:0 0 3px rgba(255,255,255,1),
+              0 0 7px rgba(255,255,255,.98),
+              0 0 12px rgba(255,255,255,.92),
+              0 0 18px rgba(255,255,255,.78),
+              0 0 24px rgba(255,255,255,.58)!important;
+}
+html body main .footer-reminder-action{
+  text-shadow:0 0 3px rgba(255,255,255,1),
+              0 0 7px rgba(255,255,255,.95),
+              0 0 12px rgba(255,255,255,.78)!important;
+}
+</style>
+
+
+<style id="v234-review-summary-label-glow-and-spacing">
+/* Add a clear soft white halo to the summary lead-in as well as the warning. */
+html body #savedChecklistPage .checklist-summary .summary-label{
+  display:block!important;
+  margin-top:40px!important;
+  text-shadow:0 0 3px rgba(255,255,255,1),
+              0 0 7px rgba(255,255,255,.98),
+              0 0 12px rgba(255,255,255,.92),
+              0 0 18px rgba(255,255,255,.78),
+              0 0 24px rgba(255,255,255,.58)!important;
+}
+/* Bring the count closer to the two explanatory lines by about 20px. */
+html body #savedChecklistPage .checklist-summary .summary-warning{
+  margin-top:20px!important;
+}
+</style>
+
+</body>
 
 <style>
 /* V104: Match the checklist table width and remove all Expired divider/border lines. */
@@ -1623,6 +1953,69 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
 }
 </style>
 
+
+<style id="v225-rounded-matching-yellow-headers">
+/* Both page headers share the same rounded, dimensional yellow bar and wordmark. */
+header:not(.review-fixed-header),
+#savedChecklistPage .review-sticky-stack > header.review-fixed-header{
+  border-radius:16px !important;
+  overflow:hidden !important;
+  background:#ffd34f !important;
+  background-image:none !important;
+  border:0 !important;
+  border-bottom:3px solid #bd8617 !important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.68),
+    inset 0 -2px 0 rgba(157,104,8,.16),
+    0 4px 0 rgba(176,119,13,.38),
+    0 7px 15px rgba(79,55,12,.14) !important;
+}
+header:not(.review-fixed-header) .brand,
+#savedChecklistPage .review-sticky-stack > header.review-fixed-header .brand{
+  display:block !important;
+  font-family:"Arial Rounded MT Bold","Trebuchet MS",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+  font-size:23px !important;
+  line-height:1.1 !important;
+  letter-spacing:-.7px !important;
+  font-weight:900 !important;
+  color:var(--green) !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.85) !important;
+  white-space:nowrap !important;
+}
+</style>
+
+<style id="v226-soft-dimensional-yellow-and-review-title-spacing">
+/* Keep the original header silhouette; soften the dimensional lighting rather than rounding its outer frame. */
+header:not(.review-fixed-header),
+#savedChecklistPage .review-sticky-stack > header.review-fixed-header{
+  border-radius:0!important;
+  background-color:#ffd34f!important;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.07) 24%,rgba(238,177,39,.035) 68%,rgba(174,116,15,.10) 100%)!important;
+  border-top:1px solid rgba(255,255,255,.58)!important;
+  border-left:0!important;border-right:0!important;
+  border-bottom:2px solid rgba(174,116,15,.48)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),
+    inset 0 -1px 0 rgba(153,99,10,.13),
+    0 2px 4px rgba(130,91,20,.12),
+    0 5px 11px rgba(110,78,20,.10)!important;
+}
+/* Add 10px breathing room above and below the Review title/date block. */
+#savedChecklistPage .review-sticky-stack .saved-checklist-top{
+  min-height:68px!important;height:auto!important;
+  padding:15px 16px 16px!important;
+  box-sizing:border-box!important;
+}
+#savedChecklistPage .review-sticky-stack .saved-checklist-heading{
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:5px!important;
+}
+#savedChecklistPage .review-sticky-stack .saved-checklist-heading strong{
+  display:block!important;margin:0!important;line-height:1.12!important;
+}
+#savedChecklistPage .review-sticky-stack .saved-checklist-heading small{
+  display:block!important;margin:0!important;line-height:1.1!important;
+}
+</style>
 </html>
 <style>
 /* V37 color refinements */
@@ -1785,6 +2178,8 @@ function categoryCakeEmoji(name){
   return cakeIconHTML(name);
 }
 
+let categoryNavManualLock = false;
+let categoryNavManualLockTimer = null;
 function updateCategoryProgress(){
  const header=document.querySelector('header'),notice=document.getElementById('notice'),nav=document.getElementById('categoryProgress');
  if(!header||!notice||!nav)return;
@@ -1806,17 +2201,20 @@ function updateCategoryProgress(){
  const groups=[...document.querySelectorAll('.cake-group[id]')];
  let current=groups[0]?.id||'';
  for(const group of groups){if(group.getBoundingClientRect().top<=marker)current=group.id;}
- nav.querySelectorAll('a[data-category]').forEach(a=>{
-  const active=a.getAttribute('href')==='#'+current;
-  a.classList.toggle('active',active);
-  if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
- });
+ if(!categoryNavManualLock){
+  nav.querySelectorAll('a[data-category]').forEach(a=>{
+   const active=a.getAttribute('href')==='#'+current;
+   a.classList.toggle('active',active);
+   if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+  });
+ }
  const menu=document.getElementById('categoryCakeMenu');
  if(menu?.classList.contains('is-open') && menu.dataset.anchorCategory && current!=='category-'+menu.dataset.anchorCategory && Date.now()>Number(menu.dataset.keepOpenUntil||0)){
   menu.classList.remove('is-open');
  }
 }
 document.addEventListener('scroll',updateCategoryProgress,{passive:true});
+window.addEventListener('scrollend',()=>{if(categoryNavManualLock){categoryNavManualLock=false;if(categoryNavManualLockTimer)clearTimeout(categoryNavManualLockTimer);updateCategoryProgress();}},{passive:true});
 window.addEventListener('resize',updateCategoryProgress);
 if('ResizeObserver' in window){const noticeForNav=document.getElementById('notice');if(noticeForNav)new ResizeObserver(updateCategoryProgress).observe(noticeForNav);}
 document.getElementById('noticeToggle')?.addEventListener('click',()=>setTimeout(updateCategoryProgress,220));
@@ -1825,7 +2223,15 @@ document.getElementById('categoryProgress')?.addEventListener('click',e=>{
  e.preventDefault();
  const menu=document.getElementById('categoryCakeMenu');
  const wasOpen=menu.classList.contains('is-open') && menu.dataset.category===link.dataset.category;
- document.querySelectorAll('#categoryProgress a[data-category]').forEach(a=>a.classList.toggle('active',a===link));
+ categoryNavManualLock = true;
+ if(categoryNavManualLockTimer)clearTimeout(categoryNavManualLockTimer);
+ document.querySelectorAll('#categoryProgress a[data-category]').forEach(a=>{
+  const selected=a===link;
+  a.classList.toggle('active',selected);
+  if(selected)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+ });
+ // Fallback unlock in case the browser does not emit scrollend.
+ categoryNavManualLockTimer=setTimeout(()=>{categoryNavManualLock=false;updateCategoryProgress();},4200);
  menu.innerHTML='';
  const nav=document.getElementById('categoryProgress');
  menu.style.left='10px';
@@ -1851,6 +2257,7 @@ document.getElementById('categoryProgress')?.addEventListener('click',e=>{
  }
  menu.dataset.category=categoryKey;
  menu.classList.toggle('is-open',!wasOpen);
+ menu.setAttribute('aria-hidden',wasOpen?'true':'false');
 });
 
 document.addEventListener('click',event=>{
@@ -1863,13 +2270,28 @@ document.addEventListener('click',event=>{
 document.getElementById('categoryCakeMenu')?.addEventListener('click',e=>{
  const btn=e.target.closest('button[data-menu-cake]');if(!btn)return;
  const name=btn.dataset.menuCake;
+ const menu=document.getElementById('categoryCakeMenu');
  document.querySelectorAll('#categoryCakeMenu button').forEach(b=>b.classList.toggle('is-selected',b===btn));
  const card=[...document.querySelectorAll('#cards .cake[data-cake-name]')].find(c=>c.dataset.cakeName===name);
  if(card){
   const group=card.closest('.cake-group');
   if(group&&!group.open)group.open=true;
-  card.scrollIntoView({behavior:'smooth',block:'center'});
-  setTimeout(updateCategoryProgress,100);
+  // Fade and smooth positioning begin together; the menu fade finishes slightly before the scroll.
+  menu.classList.add('is-closing');
+  menu.classList.remove('is-open');
+  menu.setAttribute('aria-hidden','true');
+  const header=document.querySelector('header');
+  const notice=document.getElementById('notice');
+  const nav=document.getElementById('categoryProgress');
+  const stickyOffset=(header?.getBoundingClientRect().height||0)+(notice?.getBoundingClientRect().height||0)+(nav?.getBoundingClientRect().height||0)+12;
+  const target=Math.max(0,card.getBoundingClientRect().top+window.scrollY-stickyOffset);
+  window.scrollTo({top:target,behavior:'smooth'});
+  setTimeout(()=>{
+   menu.classList.remove('is-closing');
+   if(!menu.classList.contains('is-open'))menu.removeAttribute('aria-hidden');
+   updateCategoryProgress();
+  },240);
+  setTimeout(updateCategoryProgress,420);
  }
 });
 
@@ -4062,5 +4484,165 @@ header{
   background:linear-gradient(180deg,#e1f0e5 0%,#cfe5d5 100%);
   border-color:#9fc5aa;
   color:#24583b;
+}
+</style>
+
+<style id="v207-final-polish">
+/* Consistent compact expand/collapse control; one glyph mirrored horizontally. */
+.notice-toggle,.notice.collapsed .notice-toggle{width:28px!important;height:26px!important;min-width:28px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:19px!important;line-height:1!important;border-radius:999px!important;transform:none!important;}
+.notice-toggle{transition:background .2s ease,border-color .2s ease,box-shadow .2s ease!important;}
+.notice-toggle:not(.is-collapsed){transform:rotate(180deg)!important;}
+.notice-toggle.is-collapsed{transform:none!important;}
+/* Align the delivery rule with the left edge of the date announcement row. */
+.notice .rule{margin-left:0!important;}
+/* Fade the selected category state instead of flashing between states. */
+.category-progress a,.category-progress a.active{transition:background .48s ease,color .48s ease,border-color .48s ease,box-shadow .48s ease,transform .14s ease!important;}
+/* Header controls match the 42px home Summary button height. */
+header #language{height:42px!important;min-height:42px!important;padding:0 10px!important;font-size:12px!important;}
+header .datebox{height:42px!important;width:42px!important;min-height:42px!important;font-size:19px!important;}
+header .datebox input[type=date]{height:100%!important;}
+</style>
+
+<style id="v208-bright-blue-immediate-nav-and-compact-header">
+/* Brighter, cleaner saturated blue gingham, matching the supplied swatch. */
+:root { --v208-check-blue: rgba(35, 145, 245, .34); }
+html, body, #savedChecklistPage {
+  background-color: #f8fcff !important;
+  background-image:
+    linear-gradient(90deg, var(--v208-check-blue) 50%, transparent 50%),
+    linear-gradient(var(--v208-check-blue) 50%, transparent 50%) !important;
+  background-size: 18px 18px !important;
+  background-attachment: fixed !important;
+}
+/* Selection changes immediately on tap; retain a deep-green selected state. */
+.category-progress a, .category-progress a.active {
+  transition: transform .14s ease !important;
+}
+.category-progress a.active {
+  background: linear-gradient(180deg, #397653 0%, #285b40 100%) !important;
+  border-color: #214d35 !important; color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 #214d35, 0 4px 8px rgba(39,69,89,.18) !important;
+}
+/* Compact control; same down-chevron, flipped vertically when collapsed. */
+.notice-toggle, .notice.collapsed .notice-toggle {
+  width: 22px !important; height: 22px !important; min-width: 22px !important;
+  padding: 0 !important; font-size: 16px !important; line-height: 1 !important;
+}
+.notice-toggle.is-collapsed { transform: rotate(180deg) !important; }
+/* Header language and date controls: 25px tall. */
+header #language { height: 25px !important; min-height: 25px !important; padding: 0 7px !important; font-size: 11px !important; line-height: 23px !important; }
+header .datebox { height: 25px !important; min-height: 25px !important; width: 30px !important; font-size: 15px !important; border-radius: 8px !important; }
+header .datebox input[type="date"] { height: 100% !important; }
+</style>
+
+<style>
+
+/* V217: Review checkmarks use the exact circular check treatment used by Defrost/Freeze. */
+#savedChecklistPage .saved-round-check,
+#savedChecklistPage .saved-round-check:checked{
+ -webkit-appearance:none!important;appearance:none!important;
+ width:21px!important;height:21px!important;flex:0 0 21px!important;
+ border:1.5px solid #9aa99b!important;border-radius:50%!important;
+ background:#fff!important;display:inline-grid!important;place-content:center!important;
+ margin:0!important;cursor:pointer!important;
+}
+#savedChecklistPage .saved-round-check:checked{
+ background-color:#356b4d!important;border-color:#356b4d!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:center!important;background-size:13px 13px!important;
+}
+
+</style>
+
+<style id="v221-current-fresh-bidirectional-scale-only">
+/* Current Fresh changes in either direction: scale only, no glow or brightness. */
+.live.fresh{display:inline-block!important;transform-origin:center center;}
+</style>
+
+
+<style id="v224-review-header-force-match-home">
+/* V224: final override after all legacy Review styles; match the main yellow header. */
+#savedChecklistPage .review-sticky-stack > header.review-fixed-header{
+  background:#ffd34f!important;background-image:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border:0!important;border-bottom:3px solid #bd8617!important;
+  border-radius:0!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.62),
+    inset 0 -2px 0 rgba(157,104,8,.16),
+    0 4px 0 rgba(176,119,13,.42),
+    0 7px 15px rgba(79,55,12,.16)!important;
+  min-height:42px!important;height:42px!important;
+  padding:4px 14px!important;box-sizing:border-box!important;
+}
+#savedChecklistPage .review-sticky-stack > header.review-fixed-header .brand{
+  color:var(--green)!important;font-size:23px!important;line-height:1.1!important;
+  letter-spacing:-.6px!important;font-weight:900!important;
+}
+#savedChecklistPage .review-sticky-stack > header.review-fixed-header #reviewLanguage{
+  height:25px!important;min-height:25px!important;max-height:25px!important;
+  padding:0 7px!important;font-size:11px!important;line-height:23px!important;
+  border:1px solid var(--line)!important;border-radius:10px!important;
+  background:#fff!important;color:var(--ink)!important;box-sizing:border-box!important;
+}
+</style>
+
+
+<style id="v231-review-language-menu-stars-footer-glow">
+/* Review language selector: match the warm translucent treatment used on Home. */
+#savedChecklistPage .review-sticky-stack > header.review-fixed-header #reviewLanguage{
+  background:rgba(255,226,132,.52)!important;
+  background-color:rgba(255,226,132,.52)!important;
+  border:1px solid rgba(151,105,24,.28)!important;
+  color:#514324!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 1px 2px rgba(125,85,15,.08)!important;
+}
+/* Matching warm, low-contrast Home controls. */
+header:not(.review-fixed-header) #language,
+header:not(.review-fixed-header) .datebox{
+  background:rgba(255,226,132,.52)!important;
+  background-color:rgba(255,226,132,.52)!important;
+  border-color:rgba(151,105,24,.28)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 1px 2px rgba(125,85,15,.08)!important;
+}
+/* Menu fade runs alongside smooth scrolling and finishes just before the scroll settles. */
+#categoryCakeMenu{
+  transition:opacity .24s ease,transform .24s ease,visibility .24s ease!important;
+}
+#categoryCakeMenu.is-closing{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-5px)!important;
+}
+/* Pixel-like golden stars frame the Review heading. */
+#savedChecklistPage .saved-checklist-heading strong{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;
+}
+#savedChecklistPage .saved-checklist-heading strong::before,
+#savedChecklistPage .saved-checklist-heading strong::after{
+  content:"★"!important;display:inline-block!important;
+  color:#f2bd32!important;font-family:Georgia,serif!important;
+  font-size:.72em!important;line-height:1!important;
+  text-shadow:1px 1px 0 #9a6b22,-1px 0 0 rgba(255,255,255,.65)!important;
+  transform:translateY(-1px)!important;
+}
+/* Soft white outer glow around the footer reminder text. */
+main .footer-reminder{
+  text-shadow:0 0 2px rgba(255,255,255,.98),0 0 5px rgba(255,255,255,.92),0 0 8px rgba(255,255,255,.72)!important;
+}
+main .footer-reminder-action{
+  text-shadow:0 0 2px rgba(255,255,255,.95),0 0 5px rgba(255,255,255,.82)!important;
+}
+</style>
+
+
+<style id="v235-summary-spacing-and-crisper-glow">
+/* V235: keep exactly 20px between the summary number and the two warning lines. */
+html body #savedChecklistPage .checklist-summary .summary-warning{
+  margin-top:20px!important;
+}
+/* Tighter, more defined white glow: visible separation without a wide haze. */
+html body #savedChecklistPage .checklist-summary .summary-label,
+html body #savedChecklistPage .checklist-summary .summary-warning{
+  text-shadow:0 0 1px rgba(255,255,255,1),
+              0 0 3px rgba(255,255,255,.98),
+              0 0 5px rgba(255,255,255,.82)!important;
 }
 </style>
